@@ -8,7 +8,7 @@
   <!-- Google Fonts: Plus Jakarta Sans & JetBrains Mono -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Press+Start+2P&family=VT323&family=Space+Grotesk:wght@500;600;700&family=Nunito:wght@400;600;700;800&family=Fraunces:opsz,wght@9..144,600;9..144,800&display=swap" rel="stylesheet">
   
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -219,6 +219,477 @@
       border-color: #18181b !important;
     }
 
+    /* =====================================================================
+       SISTEM TEMA (v2) — variabel warna, komponen tombol seragam, efek latar
+       Default (:root) = tema "Tosca Klasik" (tampilan asli).
+       Tema baru aktif lewat body[data-skin] + body[data-theme="..."].
+       ===================================================================== */
+    :root {
+      --bg-color: #f8fafc; --bg-img: none;
+      --surface: #ffffff; --surface-2: #f8fafc; --surface-3: #f1f5f9; --surface-4: #e2e8f0;
+      --line: #e2e8f0; --line-strong: #cbd5e1; --line-soft: #f1f5f9;
+      --ink: #0f172a; --ink-2: #334155; --ink-3: #64748b; --ink-4: #94a3b8;
+      --acc-50: #f0fdfa; --acc-100: #ccfbf1; --acc-200: #99f6e4; --acc-300: #5eead4; --acc-400: #2dd4bf;
+      --acc-600: #0d9488; --acc-700: #0f766e; --acc-800: #115e59; --acc-ink: #0f766e; --acc-ink-strong: #134e4a;
+      --ind-50: #eef2ff; --ind-100: #e0e7ff; --ind-200: #c7d2fe; --ind-600: #4f46e5; --ind-700: #4338ca;
+      --ind-ink: #4338ca; --ind-ink-strong: #312e81;
+      --dark-1: #0f172a; --dark-2: #1e293b; --dark-3: #020617;
+      --hero-a: #0f172a; --hero-b: #134e4a;
+      --danger-50: #fff1f2; --danger-100: #ffe4e6; --danger-200: #fecdd3; --danger-ink: #be123c;
+      --r-card: 16px; --r-ctl: 12px;
+      --card-shadow: 0 1px 2px rgba(15, 23, 42, .05);
+      --font: 'Plus Jakarta Sans', sans-serif; --font-head: 'Plus Jakarta Sans', sans-serif;
+      --scheme: light;
+    }
+
+    /* Variabel turunan harus di-resolve di body supaya ikut berubah per tema */
+    body { --acc-btn: var(--acc-600); --acc-btn-hover: var(--acc-700); }
+
+    /* ---------- Komponen tombol seragam (dipakai header, toolbar, tab) ---------- */
+    .pto-btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: .4rem;
+      height: 36px; padding: 0 .9rem; border-radius: var(--r-ctl);
+      font-size: 12px; font-weight: 700; line-height: 1; white-space: nowrap;
+      border: 1px solid transparent; cursor: pointer; user-select: none;
+      transition: transform .14s ease, background-color .15s ease, box-shadow .15s ease, filter .15s ease, border-color .15s ease;
+    }
+    .pto-btn:hover { transform: translateY(-1px); }
+    .pto-btn:active { transform: translateY(0) scale(.97); }
+    .pto-btn[disabled] { opacity: .5; cursor: not-allowed; transform: none; }
+    .pto-btn svg { width: 15px; height: 15px; flex-shrink: 0; }
+    .pto-btn-sm { height: 30px; padding: 0 .7rem; font-size: 11.5px; border-radius: calc(var(--r-ctl) - 2px); }
+    .pto-btn-icon { width: 36px; padding: 0; }
+    .pto-btn-block { width: 100%; }
+    .pto-btn-primary { background: var(--acc-btn); color: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.14); }
+    .pto-btn-primary:hover { background: var(--acc-btn-hover); box-shadow: 0 6px 16px -8px var(--acc-600); }
+    .pto-btn-ind { background: var(--ind-600); color: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.14); }
+    .pto-btn-ind:hover { background: var(--ind-700); }
+    .pto-btn-soft { background: var(--acc-50); color: var(--acc-ink); border-color: var(--acc-200); }
+    .pto-btn-soft:hover { background: var(--acc-100); }
+    .pto-btn-soft-ind { background: var(--ind-50); color: var(--ind-ink); border-color: var(--ind-200); }
+    .pto-btn-soft-ind:hover { background: var(--ind-100); }
+    .pto-btn-ghost { background: var(--surface); color: var(--ink-2); border-color: var(--line-strong); }
+    .pto-btn-ghost:hover { background: var(--surface-3); color: var(--ink); }
+    .pto-btn-danger { background: var(--danger-50); color: var(--danger-ink); border-color: var(--danger-200); }
+    .pto-btn-danger:hover { background: var(--danger-100); }
+    .pto-btn-dark { background: var(--dark-1); color: #fff; }
+    .pto-btn-dark:hover { background: var(--dark-2); }
+
+    .pto-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+    .pto-toolbar-sep { width: 1px; height: 22px; background: var(--line); margin: 0 .15rem; }
+    @media (max-width: 640px) { .pto-toolbar-sep { display: none; } }
+
+    .pto-field {
+      height: 36px; padding: 0 .75rem; font-size: 12px; font-weight: 600; color: var(--ink);
+      background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--r-ctl); outline: none;
+      transition: border-color .15s, box-shadow .15s, background-color .15s;
+    }
+    .pto-field:focus { background: var(--surface); border-color: var(--acc-600); box-shadow: 0 0 0 3px color-mix(in srgb, var(--acc-600) 22%, transparent); }
+    .pto-field::placeholder { color: var(--ink-4); font-weight: 500; }
+    .pto-search { position: relative; display: inline-flex; align-items: center; }
+    .pto-search > svg { position: absolute; left: 10px; width: 14px; height: 14px; color: var(--ink-4); pointer-events: none; }
+    .pto-search > .pto-field { padding-left: 30px; }
+
+    .pto-seg { display: inline-flex; border: 1px solid var(--line-strong); border-radius: var(--r-ctl); background: var(--surface); overflow: hidden; }
+    .pto-seg > * { height: 34px; padding: 0 .85rem; display: inline-flex; align-items: center; gap: .4rem; border: 0; border-radius: 0;
+      background: transparent; color: var(--ink-2); font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap; transition: background-color .15s, color .15s; }
+    .pto-seg > * + * { border-left: 1px solid var(--line); }
+    .pto-seg > *:hover { background: var(--surface-3); color: var(--ink); }
+    .pto-seg > .is-on, .pto-seg > .is-on:hover { background: var(--acc-btn); color: #fff; }
+    .pto-seg svg { width: 15px; height: 15px; }
+
+    .pto-mini-group { display: inline-flex; align-items: center; gap: .35rem; height: 36px; padding: 0 .3rem 0 .7rem;
+      background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--r-ctl); }
+    .pto-mini-group input[type="date"] { background: transparent; font-size: 12px; color: var(--ink-2); outline: none; }
+
+    /* ---------- Header (2 baris rapi) ---------- */
+    .pto-header { transition: box-shadow .2s ease, background-color .3s ease; }
+    .pto-header.is-scrolled { box-shadow: 0 10px 30px -18px rgba(15, 23, 42, .45); }
+    .pto-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; }
+    .pto-tools { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+    .pto-row2 { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .6rem .9rem;
+      margin-top: .75rem; padding-top: .75rem; border-top: 1px solid var(--line-soft); }
+    .pto-patient { display: flex; align-items: center; gap: .5rem; flex: 1 1 340px; min-width: 0; max-width: 620px; }
+    .pto-select-wrap { display: flex; align-items: center; gap: .45rem; flex: 1; min-width: 0; height: 36px; padding: 0 .4rem 0 .7rem;
+      background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--r-ctl); color: var(--ink-3);
+      transition: border-color .15s, box-shadow .15s; }
+    .pto-select-wrap:focus-within { border-color: var(--acc-600); box-shadow: 0 0 0 3px color-mix(in srgb, var(--acc-600) 22%, transparent); }
+    .pto-select-wrap select { flex: 1; min-width: 0; height: 100%; background: transparent; color: var(--ink); font-size: 13px; font-weight: 700; outline: none; cursor: pointer; text-overflow: ellipsis; }
+    .pto-select-wrap svg { width: 16px; height: 16px; flex-shrink: 0; }
+    .pto-status-dot { width: 8px; height: 8px; border-radius: 999px; }
+    .pto-chip-avatar { width: 22px; height: 22px; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center;
+      background: var(--acc-btn); color: #fff; font-size: 11px; font-weight: 800; flex-shrink: 0; }
+    .pto-theme-dot { width: 14px; height: 14px; border-radius: 999px; border: 2px solid var(--surface); box-shadow: 0 0 0 1.5px var(--line-strong); flex-shrink: 0; }
+    @media (max-width: 640px) { .pto-hide-xs { display: none !important; } }
+
+    /* ---------- Popover (menu user & pemilih tema) ---------- */
+    .pto-popwrap { position: relative; }
+    .pto-pop {
+      position: absolute; right: 0; top: calc(100% + 8px); z-index: 60; min-width: 250px; padding: .75rem;
+      background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: calc(var(--r-ctl) + 6px);
+      box-shadow: 0 28px 60px -20px rgba(15, 23, 42, .45), 0 4px 14px rgba(15, 23, 42, .08);
+      opacity: 0; visibility: hidden; pointer-events: none; transform: translateY(-6px) scale(.98); transform-origin: top right;
+      transition: opacity .16s ease, transform .18s cubic-bezier(.2, .8, .2, 1), visibility 0s linear .18s;
+    }
+    .pto-pop[data-open="true"] { opacity: 1; visibility: visible; pointer-events: auto; transform: none; transition-delay: 0s; }
+    .pto-pop-theme { width: min(92vw, 440px); }
+    .pto-pop-title { font-size: 13px; font-weight: 800; color: var(--ink); }
+    .pto-pop-sub { font-size: 11px; color: var(--ink-3); margin-top: 2px; }
+    .pto-menu-item { width: 100%; display: flex; align-items: center; gap: .55rem; height: 36px; padding: 0 .65rem; border-radius: 10px;
+      font-size: 12.5px; font-weight: 700; color: var(--ink-2); text-align: left; cursor: pointer; transition: background-color .15s, color .15s; }
+    .pto-menu-item:hover { background: var(--surface-3); color: var(--ink); }
+    .pto-menu-item svg { width: 15px; height: 15px; color: var(--ink-3); }
+    .pto-menu-item.is-danger { color: var(--danger-ink); }
+    .pto-menu-item.is-danger svg { color: var(--danger-ink); }
+    .pto-menu-item.is-danger:hover { background: var(--danger-50); }
+    .pto-pop hr { border: 0; border-top: 1px solid var(--line-soft); margin: .5rem 0; }
+    @media (max-width: 640px) {
+      .pto-pop { position: fixed; left: 50%; right: auto; top: calc(var(--hdr-h, 100px) + 6px); transform: translate(-50%, -6px) scale(.98); transform-origin: top center; }
+      .pto-pop[data-open="true"] { transform: translate(-50%, 0); }
+    }
+
+    .pto-theme-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; margin-top: .65rem; }
+    .pto-tcard { position: relative; display: flex; flex-direction: column; gap: .4rem; padding: .45rem; text-align: left; cursor: pointer;
+      background: var(--surface-2); border: 1.5px solid var(--line); border-radius: 14px;
+      transition: transform .16s ease, border-color .16s ease, box-shadow .16s ease; }
+    .pto-tcard:hover, .pto-tcard:focus-visible { transform: translateY(-2px); border-color: var(--acc-300); box-shadow: 0 10px 22px -14px rgba(15, 23, 42, .5); }
+    .pto-tcard[aria-pressed="true"] { border-color: var(--acc-600); box-shadow: 0 0 0 3px color-mix(in srgb, var(--acc-600) 20%, transparent); }
+    .pto-tprev { position: relative; display: block; height: 56px; border-radius: 9px; overflow: hidden; border: 1px solid rgba(0, 0, 0, .1); }
+    .pto-tprev i { position: absolute; display: block; }
+    .pto-tname { display: flex; align-items: center; gap: .35rem; font-size: 12px; font-weight: 800; color: var(--ink); padding: 0 .15rem; }
+    .pto-tdesc { font-size: 10.5px; line-height: 1.35; color: var(--ink-3); padding: 0 .15rem .1rem; }
+    .pto-tbadge { font-size: 9px; font-weight: 800; padding: 1px 5px; border-radius: 999px; background: var(--surface-3); color: var(--ink-3); border: 1px solid var(--line); }
+    .pto-tick { position: absolute; top: 8px; right: 8px; width: 18px; height: 18px; border-radius: 999px; background: var(--acc-btn); color: #fff;
+      display: none; align-items: center; justify-content: center; font-size: 11px; font-weight: 800; box-shadow: 0 2px 6px rgba(0,0,0,.25); }
+    .pto-tcard[aria-pressed="true"] .pto-tick { display: inline-flex; }
+    .pto-pop-foot { display: flex; align-items: center; justify-content: space-between; gap: .5rem; margin-top: .65rem; padding-top: .65rem; border-top: 1px solid var(--line-soft); }
+    .pto-switch { display: inline-flex; align-items: center; gap: .5rem; font-size: 12px; font-weight: 700; color: var(--ink-2); cursor: pointer; }
+    .pto-switch input { position: absolute; opacity: 0; pointer-events: none; }
+    .pto-switch .track { width: 34px; height: 20px; border-radius: 999px; background: var(--surface-4); position: relative; transition: background-color .2s; flex-shrink: 0; }
+    .pto-switch .track::after { content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 999px; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.3); transition: transform .2s cubic-bezier(.3, 1.4, .5, 1); }
+    .pto-switch input:checked + .track { background: var(--acc-btn); }
+    .pto-switch input:checked + .track::after { transform: translateX(14px); }
+    .pto-switch input:focus-visible + .track { outline: 2px solid var(--acc-600); outline-offset: 2px; }
+
+    .pto-dots { display: flex; flex-wrap: wrap; gap: .45rem; }
+    .pto-dot { width: 24px; height: 24px; border-radius: 999px; border: 2px solid var(--surface); box-shadow: 0 0 0 1.5px var(--line-strong); cursor: pointer;
+      transition: transform .15s cubic-bezier(.3, 1.6, .5, 1), box-shadow .15s; }
+    .pto-dot:hover { transform: scale(1.22); }
+    .pto-dot[aria-pressed="true"] { box-shadow: 0 0 0 2.5px var(--acc-600); }
+
+    /* ---------- Offset sidebar mengikuti tinggi header (otomatis) ---------- */
+    #app-sidebar { top: var(--hdr-h, 105px); height: calc(100vh - var(--hdr-h, 105px)); }
+    .tab-btn { transition: background-color .15s ease, color .15s ease, transform .15s ease, box-shadow .15s ease; }
+    .tab-btn:not(.active-tab):hover { transform: translateX(3px); }
+
+    /* ---------- Gerak yang menjawab aksi pengguna ---------- */
+    @keyframes pto-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+    .tab-panel:not(.hidden) { animation: pto-in .28s cubic-bezier(.2, .7, .2, 1); }
+    @keyframes pto-toast { from { opacity: 0; transform: translateX(16px) scale(.97); } to { opacity: 1; transform: none; } }
+    #toast-container > div { animation: pto-toast .25s cubic-bezier(.2, .8, .2, 1); }
+    body:not(.theme-8bit) button:not(:disabled):active { transform: scale(.975); }
+    :focus-visible { outline: 2px solid var(--acc-600); outline-offset: 2px; }
+    ::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+    ::view-transition-old(root) { z-index: 1; }
+    ::view-transition-new(root) { z-index: 2; }
+
+    /* ---------- Lapisan efek latar (khusus tema baru) ---------- */
+    #theme-fx { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; opacity: 0; transition: opacity .5s ease; }
+    body[data-skin] #theme-fx { opacity: 1; }
+    body.fx-off #theme-fx { display: none; }
+    #theme-fx .fx-layer { position: absolute; inset: -30px;
+      transform: translate3d(calc(var(--mx, 0) * var(--depth, 14) * 1px), calc(var(--my, 0) * var(--depth, 14) * 1px), 0);
+      transition: transform .6s cubic-bezier(.2, .7, .2, 1); }
+    .fx-petal { position: absolute; top: -8%; width: var(--s); height: calc(var(--s) * .8); opacity: .6;
+      background: linear-gradient(135deg, #fbcfe8, #f472b6); border-radius: 150% 0 150% 0; animation: fx-fall var(--d) linear var(--dl) infinite; }
+    @keyframes fx-fall {
+      0% { transform: translate3d(0, -10vh, 0) rotate(0); }
+      25% { transform: translate3d(calc(var(--sw) * 1px), 30vh, 0) rotate(120deg); }
+      50% { transform: translate3d(calc(var(--sw) * -.7px), 62vh, 0) rotate(250deg); }
+      75% { transform: translate3d(calc(var(--sw) * .8px), 90vh, 0) rotate(380deg); }
+      100% { transform: translate3d(0, 114vh, 0) rotate(480deg); }
+    }
+    .fx-bubble { position: absolute; bottom: -10%; width: var(--s); height: var(--s); border-radius: 50%; opacity: .55;
+      border: 1.5px solid rgba(255, 255, 255, .8); background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, .85), rgba(56, 189, 248, .14));
+      animation: fx-rise var(--d) ease-in var(--dl) infinite; }
+    @keyframes fx-rise {
+      0% { transform: translate3d(0, 0, 0) scale(.7); opacity: 0; }
+      12% { opacity: .55; }
+      50% { transform: translate3d(calc(var(--sw) * 1px), -55vh, 0) scale(1); }
+      100% { transform: translate3d(calc(var(--sw) * -.6px), -115vh, 0) scale(1.1); opacity: 0; }
+    }
+    .fx-wave { position: absolute; left: 0; bottom: 0; width: 200%; height: 150px; background-repeat: repeat-x; background-size: 50% 100%; animation: fx-wave var(--d) linear infinite; }
+    @keyframes fx-wave { to { transform: translate3d(-50%, 0, 0); } }
+    .fx-sun { position: absolute; right: 4%; bottom: -22%; width: 560px; height: 560px; border-radius: 50%; filter: blur(8px);
+      background: radial-gradient(circle, rgba(251, 146, 60, .6), rgba(244, 114, 182, .3) 46%, transparent 70%); animation: fx-sun 16s ease-in-out infinite alternate; }
+    @keyframes fx-sun { from { transform: translate3d(0, 0, 0) scale(1); } to { transform: translate3d(-40px, -30px, 0) scale(1.08); } }
+    .fx-cloud { position: absolute; left: -20%; width: 46vw; height: 110px; border-radius: 999px; filter: blur(22px); background: rgba(255, 255, 255, .55); animation: fx-drift var(--d) linear var(--dl) infinite; }
+    @keyframes fx-drift { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(150vw, 0, 0); } }
+    .fx-glow { position: absolute; border-radius: 50%; filter: blur(60px); }
+    .fx-leaf { position: absolute; top: -8%; width: var(--s); height: var(--s); opacity: .38;
+      background: linear-gradient(135deg, #86c3a0, #2d6a4f); border-radius: 0 100% 0 100%; animation: fx-leaf var(--d) ease-in-out var(--dl) infinite; }
+    @keyframes fx-leaf {
+      0% { transform: translate3d(0, -8vh, 0) rotate(-20deg); }
+      33% { transform: translate3d(calc(var(--sw) * 1px), 34vh, 0) rotate(60deg); }
+      66% { transform: translate3d(calc(var(--sw) * -1px), 70vh, 0) rotate(-40deg); }
+      100% { transform: translate3d(0, 112vh, 0) rotate(90deg); }
+    }
+    .fx-beam { position: absolute; top: -20%; left: var(--x); width: 110px; height: 150%; transform: rotate(18deg); filter: blur(20px);
+      background: linear-gradient(180deg, rgba(253, 230, 138, .5), transparent 72%); animation: fx-beam 9s ease-in-out var(--dl) infinite alternate; }
+    @keyframes fx-beam { from { opacity: .25; transform: rotate(18deg) translateX(0); } to { opacity: .8; transform: rotate(14deg) translateX(40px); } }
+    .fx-blob { position: absolute; border-radius: 50%; filter: blur(80px); opacity: .5; animation: fx-blob var(--d) ease-in-out infinite alternate; }
+    @keyframes fx-blob { from { transform: translate3d(0, 0, 0) scale(1); } to { transform: translate3d(var(--tx), var(--ty), 0) scale(1.25); } }
+    .fx-star { position: absolute; width: 2px; height: 2px; border-radius: 50%; background: #fff; opacity: 0; animation: fx-twinkle var(--d) ease-in-out var(--dl) infinite; }
+    @keyframes fx-twinkle { 0%, 100% { opacity: 0; transform: scale(.6); } 50% { opacity: .9; transform: scale(1.6); } }
+    @media (prefers-reduced-motion: reduce) {
+      #theme-fx *, .tab-panel, #toast-container > div { animation: none !important; }
+      #theme-fx .fx-petal, #theme-fx .fx-bubble, #theme-fx .fx-leaf, #theme-fx .fx-star, #theme-fx .fx-cloud { display: none; }
+      .pto-btn:hover, .tab-btn:not(.active-tab):hover, .pto-tcard:hover { transform: none; }
+    }
+
+    /* =====================================================================
+       DEFINISI TEMA BARU
+       ===================================================================== */
+    body[data-skin] { background-color: var(--bg-color); background-image: var(--bg-img); background-attachment: fixed; color: var(--ink);
+      font-family: var(--font); color-scheme: var(--scheme); transition: background-color .4s ease, color .3s ease; }
+    body[data-skin] h1, body[data-skin] h2, body[data-skin] h3 { font-family: var(--font-head); }
+
+    /* --- Samudra: biru laut, gelembung & ombak tipis --- */
+    body[data-theme="samudra"] {
+      --bg-color: #e9f4fb; --bg-img: linear-gradient(180deg, #dff0fa 0%, #eef7fc 42%, #e4f1f8 100%);
+      --surface: #ffffff; --surface-2: #f2f8fc; --surface-3: #e6f1f8; --surface-4: #d3e4ef;
+      --line: #d3e4ef; --line-strong: #bcd3e3; --line-soft: #e6f1f8;
+      --ink: #0b2540; --ink-2: #34506b; --ink-3: #5f7a92; --ink-4: #93aabd;
+      --acc-50: #f0f9ff; --acc-100: #e0f2fe; --acc-200: #bae6fd; --acc-300: #7dd3fc; --acc-400: #38bdf8;
+      --acc-600: #0369a1; --acc-700: #075985; --acc-800: #0c4a6e; --acc-ink: #075985; --acc-ink-strong: #0c4a6e;
+      --ind-50: #f0fdfa; --ind-100: #ccfbf1; --ind-200: #99f6e4; --ind-600: #0f766e; --ind-700: #115e59; --ind-ink: #115e59; --ind-ink-strong: #134e4a;
+      --dark-1: #0b3a5c; --dark-2: #0e4a73; --dark-3: #082f49; --hero-a: #082f49; --hero-b: #0e7490;
+      --r-card: 18px; --r-ctl: 12px;
+      --card-shadow: 0 1px 2px rgba(8, 47, 73, .06), 0 14px 30px -18px rgba(8, 47, 73, .28);
+    }
+    /* --- Senja: oranye hangat → ungu dusk --- */
+    body[data-theme="senja"] {
+      --bg-color: #fff1e6; --bg-img: linear-gradient(160deg, #fff3e3 0%, #ffe6dc 46%, #f8e1f0 100%);
+      --surface: #fffdfa; --surface-2: #fff6ee; --surface-3: #ffeadb; --surface-4: #f6d9c4;
+      --line: #f3dccb; --line-strong: #e9c7ad; --line-soft: #fbeadb;
+      --ink: #3b1d12; --ink-2: #6b4433; --ink-3: #8c6a58; --ink-4: #b39583;
+      --acc-50: #fff7ed; --acc-100: #ffedd5; --acc-200: #fed7aa; --acc-300: #fdba74; --acc-400: #fb923c;
+      --acc-600: #c2410c; --acc-700: #9a3412; --acc-800: #7c2d12; --acc-ink: #9a3412; --acc-ink-strong: #7c2d12;
+      --ind-50: #f5f3ff; --ind-100: #ede9fe; --ind-200: #ddd6fe; --ind-600: #6d28d9; --ind-700: #5b21b6; --ind-ink: #5b21b6; --ind-ink-strong: #4c1d95;
+      --dark-1: #4a1d1a; --dark-2: #5e2a22; --dark-3: #2a0f0c; --hero-a: #7c2d12; --hero-b: #6d28d9;
+      --r-card: 22px; --r-ctl: 14px; --font-head: 'Fraunces', Georgia, serif;
+      --card-shadow: 0 1px 2px rgba(124, 45, 18, .07), 0 16px 32px -20px rgba(124, 45, 18, .38);
+    }
+    /* --- Sakura: pink pastel + mint, bulat & lembut --- */
+    body[data-theme="sakura"] {
+      --bg-color: #fdf2f8; --bg-img: linear-gradient(135deg, #fdf0f7 0%, #f6f1fd 52%, #ecfbf8 100%);
+      --surface: #fffbfd; --surface-2: #fdf4f9; --surface-3: #fbe9f3; --surface-4: #f4d3e5;
+      --line: #f6d5e6; --line-strong: #eebcd6; --line-soft: #fae6f0;
+      --ink: #4a1d3d; --ink-2: #6b3a5c; --ink-3: #8f6280; --ink-4: #b894a9;
+      --acc-50: #fdf2f8; --acc-100: #fce7f3; --acc-200: #fbcfe8; --acc-300: #f9a8d4; --acc-400: #f472b6;
+      --acc-600: #db2777; --acc-700: #be185d; --acc-800: #9d174d; --acc-ink: #be185d; --acc-ink-strong: #831843;
+      --ind-50: #f0fdfa; --ind-100: #ccfbf1; --ind-200: #99f6e4; --ind-600: #0f766e; --ind-700: #115e59; --ind-ink: #115e59; --ind-ink-strong: #134e4a;
+      --dark-1: #5b2145; --dark-2: #6d2c55; --dark-3: #3b1030; --hero-a: #9d174d; --hero-b: #7c3aed;
+      --r-card: 24px; --r-ctl: 16px; --font: 'Nunito', 'Plus Jakarta Sans', sans-serif; --font-head: 'Nunito', sans-serif;
+      --card-shadow: 0 1px 2px rgba(157, 23, 77, .06), 0 16px 30px -20px rgba(190, 24, 93, .35);
+    }
+    /* --- Rimba: hijau hutan, sudut daun, nuansa kertas --- */
+    body[data-theme="rimba"] {
+      --bg-color: #edf1e4; --bg-img: radial-gradient(1200px 600px at 8% -10%, #e3ecd3 0%, transparent 60%), linear-gradient(180deg, #eef2e6 0%, #e6ecdb 100%);
+      --surface: #fbfcf7; --surface-2: #f3f6ec; --surface-3: #e8eedd; --surface-4: #d8e2c8;
+      --line: #d5dfc6; --line-strong: #bccaa6; --line-soft: #e6edd9;
+      --ink: #1c2a20; --ink-2: #3d5244; --ink-3: #667a6c; --ink-4: #93a598;
+      --acc-50: #f1f8f3; --acc-100: #dcefe3; --acc-200: #b7dcc5; --acc-300: #86c3a0; --acc-400: #52a77a;
+      --acc-600: #2d6a4f; --acc-700: #1b4332; --acc-800: #14352a; --acc-ink: #1b4332; --acc-ink-strong: #0f2d21;
+      --ind-50: #fefce8; --ind-100: #fef9c3; --ind-200: #fde68a; --ind-600: #a16207; --ind-700: #854d0e; --ind-ink: #854d0e; --ind-ink-strong: #713f12;
+      --dark-1: #1b3a2c; --dark-2: #254a38; --dark-3: #0f2218; --hero-a: #14352a; --hero-b: #2d6a4f;
+      --r-card: 6px 22px 6px 22px; --r-ctl: 10px; --font-head: 'Fraunces', Georgia, serif;
+      --card-shadow: 0 1px 0 rgba(27, 67, 50, .06), 0 14px 26px -20px rgba(27, 67, 50, .45);
+    }
+    /* --- Aurora: mode malam, kaca gelap, cahaya bergerak --- */
+    body[data-theme="aurora"] {
+      --scheme: dark;
+      --bg-color: #080d1c; --bg-img: radial-gradient(900px 500px at 15% -5%, rgba(109, 40, 217, .28), transparent 60%), radial-gradient(800px 500px at 95% 5%, rgba(14, 116, 144, .30), transparent 60%), linear-gradient(180deg, #080d1c, #0b1226);
+      --surface: #121a30; --surface-2: #182141; --surface-3: #202b52; --surface-4: #2b3868;
+      --line: rgba(148, 163, 184, .2); --line-strong: rgba(148, 163, 184, .34); --line-soft: rgba(148, 163, 184, .12);
+      --ink: #e8edff; --ink-2: #c3cde6; --ink-3: #93a1c4; --ink-4: #6b7a9f;
+      --acc-50: rgba(34, 211, 238, .10); --acc-100: rgba(34, 211, 238, .17); --acc-200: rgba(34, 211, 238, .36); --acc-300: #67e8f9; --acc-400: #22d3ee;
+      --acc-600: #0891b2; --acc-700: #0e7490; --acc-800: #155e75; --acc-ink: #67e8f9; --acc-ink-strong: #a5f3fc;
+      --acc-btn: linear-gradient(135deg, #0e7490, #6d28d9); --acc-btn-hover: linear-gradient(135deg, #0891b2, #7c3aed);
+      --ind-50: rgba(139, 92, 246, .14); --ind-100: rgba(139, 92, 246, .22); --ind-200: rgba(167, 139, 250, .42);
+      --ind-600: #6d28d9; --ind-700: #5b21b6; --ind-ink: #c4b5fd; --ind-ink-strong: #ddd6fe;
+      --dark-1: #26325f; --dark-2: #303e75; --dark-3: #070b17; --hero-a: #1e1b4b; --hero-b: #0e7490;
+      --danger-50: rgba(244, 63, 94, .12); --danger-100: rgba(244, 63, 94, .2); --danger-200: rgba(244, 63, 94, .38); --danger-ink: #fda4af;
+      --r-card: 16px; --r-ctl: 12px; --font-head: 'Space Grotesk', 'Plus Jakarta Sans', sans-serif;
+      --card-shadow: 0 0 0 1px rgba(148, 163, 184, .10), 0 22px 44px -24px rgba(0, 0, 0, .7);
+    }
+
+    /* Permukaan bersama untuk semua tema baru */
+    body[data-skin] header.pto-header, body[data-skin] aside#app-sidebar {
+      background-color: color-mix(in srgb, var(--surface) 86%, transparent);
+      backdrop-filter: blur(14px) saturate(1.25); -webkit-backdrop-filter: blur(14px) saturate(1.25);
+      border-color: var(--line);
+    }
+    body[data-skin] main section > div, body[data-skin] #clinical-insights-bar { box-shadow: var(--card-shadow); }
+    body[data-skin] main .rounded-2xl, body[data-skin] main .rounded-3xl { border-radius: var(--r-card); }
+    body[data-skin] .tab-btn.active-tab { box-shadow: 0 8px 18px -10px var(--acc-600); }
+    body[data-skin] #print-area-wrapper { background: #fff !important; border-color: #cbd5e1 !important; }
+    body[data-skin] :is(input, select, textarea):not([class*="bg-"]):not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="file"]):not([type="range"]) { background-color: var(--surface-2); color: var(--ink); }
+    body[data-skin] :is(input, select, textarea) { color-scheme: var(--scheme); }
+    body[data-skin] :is(input, select, textarea):focus { --tw-ring-color: color-mix(in srgb, var(--acc-600) 55%, transparent) !important; border-color: var(--acc-600); }
+    body[data-skin] option { background: var(--surface); color: var(--ink); }
+    body[data-skin] ::selection { background: var(--acc-200); color: var(--ink); }
+    body[data-skin] { scrollbar-color: var(--acc-300) transparent; }
+    body[data-skin] pre, body[data-skin] code { color-scheme: dark; }
+    body[data-skin] [class*="from-teal-600"] { background-image: linear-gradient(135deg, var(--acc-600), var(--acc-800)); }
+    body[data-skin] [class*="from-sky-800"] { background-image: linear-gradient(90deg, var(--acc-800), var(--acc-600)); }
+    body[data-skin] [class*="from-slate-900"], body[data-skin] [class*="from-teal-900"] { background-image: linear-gradient(135deg, var(--hero-a), var(--hero-b)); }
+    body[data-skin] [class*="from-indigo-9"] { background-image: linear-gradient(135deg, var(--ind-ink-strong), var(--ind-700)); }
+    body[data-skin] [class*="from-sky-50"] { background-image: linear-gradient(135deg, var(--acc-50), var(--surface), var(--acc-50)); }
+
+    /* --- Pemetaan kelas Tailwind -> variabel tema (otomatis) --- */
+    body[data-skin] .bg-indigo-50 { background-color:var(--ind-50); }
+    body[data-skin] .bg-indigo-50\/50 { background-color:var(--ind-50); }
+    body[data-skin] .bg-indigo-50\/70 { background-color:var(--ind-50); }
+    body[data-skin] .bg-indigo-600 { background-color:var(--ind-600); }
+    body[data-skin] .bg-sky-50 { background-color:var(--acc-50); }
+    body[data-skin] .bg-sky-50\/30 { background-color:var(--acc-50); }
+    body[data-skin] .bg-sky-50\/50 { background-color:var(--acc-50); }
+    body[data-skin] .bg-sky-50\/70 { background-color:var(--acc-50); }
+    body[data-skin] .bg-sky-50\/80 { background-color:var(--acc-50); }
+    body[data-skin] .bg-slate-100 { background-color:var(--surface-3); }
+    body[data-skin] .bg-slate-200 { background-color:var(--surface-4); }
+    body[data-skin] .bg-slate-50 { background-color:var(--surface-2); }
+    body[data-skin] .bg-slate-50\/90 { background-color:var(--surface-2); }
+    body[data-skin] .bg-slate-800 { background-color:var(--dark-2); }
+    body[data-skin] .bg-slate-900 { background-color:var(--dark-1); }
+    body[data-skin] .bg-slate-950 { background-color:var(--dark-3); }
+    body[data-skin] .bg-teal-100 { background-color:var(--acc-100); }
+    body[data-skin] .bg-teal-50 { background-color:var(--acc-50); }
+    body[data-skin] .bg-teal-50\/30 { background-color:var(--acc-50); }
+    body[data-skin] .bg-teal-50\/80 { background-color:var(--acc-50); }
+    body[data-skin] .bg-teal-500 { background:var(--acc-btn); }
+    body[data-skin] .bg-teal-600 { background:var(--acc-btn); }
+    body[data-skin] .bg-white { background-color:var(--surface); }
+    body[data-skin] .border-indigo-200 { border-color:var(--ind-200); }
+    body[data-skin] .border-sky-200 { border-color:var(--acc-200); }
+    body[data-skin] .border-sky-200\/70 { border-color:var(--acc-200); }
+    body[data-skin] .border-sky-200\/80 { border-color:var(--acc-200); }
+    body[data-skin] .border-sky-300 { border-color:var(--acc-300); }
+    body[data-skin] .border-slate-100 { border-color:var(--line-soft); }
+    body[data-skin] .border-slate-200 { border-color:var(--line); }
+    body[data-skin] .border-slate-200\/80 { border-color:var(--line); }
+    body[data-skin] .border-slate-200\/90 { border-color:var(--line); }
+    body[data-skin] .border-slate-300 { border-color:var(--line-strong); }
+    body[data-skin] .border-teal-200 { border-color:var(--acc-200); }
+    body[data-skin] .border-teal-600 { border-color:var(--acc-600); }
+    body[data-skin] .focus\:bg-white:focus { background-color:var(--surface); }
+    body[data-skin] .focus\:border-teal-500:focus { border-color:var(--acc-600); }
+    body[data-skin] .hover\:bg-indigo-100:hover { background-color:var(--ind-100); }
+    body[data-skin] .hover\:bg-indigo-500:hover { background-color:var(--ind-600); }
+    body[data-skin] .hover\:bg-indigo-700:hover { background-color:var(--ind-700); }
+    body[data-skin] .hover\:bg-sky-100:hover { background-color:var(--acc-100); }
+    body[data-skin] .hover\:bg-slate-100:hover { background-color:var(--surface-3); }
+    body[data-skin] .hover\:bg-slate-200:hover { background-color:var(--surface-4); }
+    body[data-skin] .hover\:bg-slate-50:hover { background-color:var(--surface-2); }
+    body[data-skin] .hover\:bg-slate-50\/80:hover { background-color:var(--surface-2); }
+    body[data-skin] .hover\:bg-slate-800:hover { background-color:var(--dark-2); }
+    body[data-skin] .hover\:bg-slate-900:hover { background-color:var(--dark-1); }
+    body[data-skin] .hover\:bg-teal-100:hover { background-color:var(--acc-100); }
+    body[data-skin] .hover\:bg-teal-400:hover { background-color:var(--acc-400); }
+    body[data-skin] .hover\:bg-teal-50:hover { background-color:var(--acc-50); }
+    body[data-skin] .hover\:bg-teal-500:hover { background-color:var(--acc-600); }
+    body[data-skin] .hover\:bg-teal-700:hover { background:var(--acc-btn-hover); }
+    body[data-skin] .hover\:border-slate-300:hover { border-color:var(--line-strong); }
+    body[data-skin] .hover\:text-slate-700:hover { color:var(--ink-2); }
+    body[data-skin] .hover\:text-slate-800:hover { color:var(--ink); }
+    body[data-skin] .hover\:text-slate-900:hover { color:var(--ink); }
+    body[data-skin] .hover\:text-teal-800:hover { color:var(--acc-ink-strong); }
+    body[data-skin] .text-indigo-600 { color:var(--ind-ink); }
+    body[data-skin] .text-indigo-700 { color:var(--ind-ink); }
+    body[data-skin] .text-indigo-800 { color:var(--ind-ink); }
+    body[data-skin] .text-indigo-900 { color:var(--ind-ink-strong); }
+    body[data-skin] .text-indigo-950 { color:var(--ind-ink-strong); }
+    body[data-skin] .text-sky-300 { color:var(--acc-300); }
+    body[data-skin] .text-sky-500 { color:var(--acc-600); }
+    body[data-skin] .text-sky-600 { color:var(--acc-600); }
+    body[data-skin] .text-sky-700 { color:var(--acc-ink); }
+    body[data-skin] .text-sky-800 { color:var(--acc-ink); }
+    body[data-skin] .text-sky-900 { color:var(--acc-ink-strong); }
+    body[data-skin] .text-sky-950 { color:var(--acc-ink-strong); }
+    body[data-skin] .text-slate-400 { color:var(--ink-4); }
+    body[data-skin] .text-slate-500 { color:var(--ink-3); }
+    body[data-skin] .text-slate-600 { color:var(--ink-2); }
+    body[data-skin] .text-slate-700 { color:var(--ink-2); }
+    body[data-skin] .text-slate-800 { color:var(--ink); }
+    body[data-skin] .text-slate-900 { color:var(--ink); }
+    body[data-skin] .text-slate-950 { color:var(--ink); }
+    body[data-skin] .text-teal-300 { color:var(--acc-300); }
+    body[data-skin] .text-teal-500 { color:var(--acc-600); }
+    body[data-skin] .text-teal-600 { color:var(--acc-600); }
+    body[data-skin] .text-teal-700 { color:var(--acc-ink); }
+    body[data-skin] .text-teal-800 { color:var(--acc-ink); }
+    body[data-skin] .text-teal-900 { color:var(--acc-ink-strong); }
+    /* --- Penyesuaian warna semantik untuk mode gelap (Aurora) --- */
+    body[data-theme="aurora"] .bg-amber-100 { background-color:rgb(245 158 11 / 0.2); }
+    body[data-theme="aurora"] .bg-amber-100\/80 { background-color:rgb(245 158 11 / 0.2); }
+    body[data-theme="aurora"] .bg-amber-50 { background-color:rgb(245 158 11 / 0.12); }
+    body[data-theme="aurora"] .bg-amber-50\/70 { background-color:rgb(245 158 11 / 0.12); }
+    body[data-theme="aurora"] .bg-emerald-100 { background-color:rgb(16 185 129 / 0.2); }
+    body[data-theme="aurora"] .bg-emerald-50 { background-color:rgb(16 185 129 / 0.12); }
+    body[data-theme="aurora"] .bg-emerald-50\/50 { background-color:rgb(16 185 129 / 0.12); }
+    body[data-theme="aurora"] .bg-rose-100 { background-color:rgb(244 63 94 / 0.2); }
+    body[data-theme="aurora"] .bg-rose-100\/80 { background-color:rgb(244 63 94 / 0.2); }
+    body[data-theme="aurora"] .bg-rose-200 { background-color:rgb(244 63 94 / 0.3); }
+    body[data-theme="aurora"] .bg-rose-50 { background-color:rgb(244 63 94 / 0.12); }
+    body[data-theme="aurora"] .bg-rose-50\/30 { background-color:rgb(244 63 94 / 0.12); }
+    body[data-theme="aurora"] .bg-rose-50\/40 { background-color:rgb(244 63 94 / 0.12); }
+    body[data-theme="aurora"] .bg-rose-50\/70 { background-color:rgb(244 63 94 / 0.12); }
+    body[data-theme="aurora"] .border-amber-200 { border-color:rgb(245 158 11 / .38); }
+    body[data-theme="aurora"] .border-amber-300 { border-color:rgb(245 158 11 / .38); }
+    body[data-theme="aurora"] .border-emerald-200 { border-color:rgb(16 185 129 / .38); }
+    body[data-theme="aurora"] .border-rose-200 { border-color:rgb(244 63 94 / .38); }
+    body[data-theme="aurora"] .border-rose-300 { border-color:rgb(244 63 94 / .38); }
+    body[data-theme="aurora"] .hover\:bg-amber-100:hover { background-color:rgb(245 158 11 / 0.2); }
+    body[data-theme="aurora"] .hover\:bg-rose-100:hover { background-color:rgb(244 63 94 / 0.2); }
+    body[data-theme="aurora"] .hover\:bg-rose-50:hover { background-color:rgb(244 63 94 / 0.12); }
+    body[data-theme="aurora"] .hover\:text-emerald-700:hover { color:#6ee7b7; }
+    body[data-theme="aurora"] .hover\:text-rose-600:hover { color:#fda4af; }
+    body[data-theme="aurora"] .hover\:text-rose-700:hover { color:#fda4af; }
+    body[data-theme="aurora"] .text-amber-600 { color:#fcd34d; }
+    body[data-theme="aurora"] .text-amber-700 { color:#fcd34d; }
+    body[data-theme="aurora"] .text-amber-800 { color:#fcd34d; }
+    body[data-theme="aurora"] .text-amber-900 { color:#fcd34d; }
+    body[data-theme="aurora"] .text-emerald-600 { color:#6ee7b7; }
+    body[data-theme="aurora"] .text-emerald-700 { color:#6ee7b7; }
+    body[data-theme="aurora"] .text-emerald-800 { color:#6ee7b7; }
+    body[data-theme="aurora"] .text-emerald-900 { color:#6ee7b7; }
+    body[data-theme="aurora"] .text-rose-600 { color:#fda4af; }
+    body[data-theme="aurora"] .text-rose-700 { color:#fda4af; }
+    body[data-theme="aurora"] .text-rose-800 { color:#fda4af; }
+    body[data-theme="aurora"] .text-rose-900 { color:#fda4af; }
+    header.pto-header { z-index: 40; }
+
+
+    /* Tema 8-Bit: sesuaikan komponen baru agar tetap gaya pixel */
+    body.theme-8bit .pto-pop { border-radius: 0 !important; border: 3px solid #18181b !important; box-shadow: 5px 5px 0 #18181b !important; background: #fdfbf7 !important; color: #18181b !important; }
+    body.theme-8bit .pto-seg { border-radius: 0 !important; border: 0 !important; background: transparent !important; gap: 6px; }
+    body.theme-8bit .pto-seg > * + * { border-left: 2px solid #18181b !important; }
+    body.theme-8bit .pto-chip-avatar, body.theme-8bit .pto-dot, body.theme-8bit .pto-theme-dot, body.theme-8bit .pto-tick { border-radius: 0 !important; }
+    body.theme-8bit .pto-select-wrap, body.theme-8bit .pto-mini-group, body.theme-8bit .pto-tcard, body.theme-8bit .pto-tprev { border-radius: 0 !important; border: 2px solid #18181b !important; }
+    body.theme-8bit .pto-tcard { box-shadow: 3px 3px 0 #18181b; }
+    body.theme-8bit .pto-btn:hover, body.theme-8bit .pto-tcard:hover { transform: none; }
+    body.theme-8bit .pto-btn-primary, body.theme-8bit .pto-seg > .is-on { background: #0d9488 !important; color: #fff !important; }
+    body.theme-8bit .pto-btn-ghost, body.theme-8bit .pto-btn-soft, body.theme-8bit .pto-btn-soft-ind { background: #fdfbf7 !important; color: #18181b !important; }
+    body.theme-8bit .pto-btn-ind { background: #6366f1 !important; }
+    body.theme-8bit .pto-btn-danger { background: #fecdd3 !important; color: #881337 !important; }
+    body.theme-8bit .pto-btn-dark { background: #18181b !important; }
+    body.theme-8bit .pto-field { background: #fdfbf7 !important; }
+    body.theme-8bit .pto-header, body.theme-8bit .pto-header * { text-shadow: none; }
+    body.theme-8bit #theme-fx { display: none; }
+
+    @media print { #theme-fx, .pto-pop { display: none !important; } body[data-skin] { background: #fff !important; color: #0f172a !important; } }
+
     /* Print Media Rules */
     @media print {
       @page {
@@ -254,6 +725,9 @@
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
+
+  <!-- Lapisan efek latar bertema (dekoratif) -->
+  <div id="theme-fx" aria-hidden="true"></div>
 
   <!-- Toast Notification Container -->
   <div id="toast-container" class="no-print fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm"></div>
@@ -779,86 +1253,115 @@ function doPost(e) {
   <!-- ===================================================================== -->
   <!-- TOP HEADER & MULTI-PATIENT DASHBOARD BAR                              -->
   <!-- ===================================================================== -->
-  <header class="no-print bg-white border-b border-slate-200 sticky top-0 z-30 shadow-2xs">
+  <header class="pto-header no-print bg-white border-b border-slate-200 sticky top-0 z-30">
     <div class="max-w-[1600px] mx-auto px-4 sm:px-6 py-3">
-      <div class="flex flex-wrap items-center justify-between gap-3">
-        <!-- Brand & Title + Mobile Sidebar Toggle -->
-        <div class="flex items-center gap-3">
-          <button type="button" onclick="toggleSidebar()" class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 transition cursor-pointer" title="Buka / Tutup Menu Samping">
-            <i data-lucide="panel-left" class="w-5 h-5"></i>
+
+      <!-- BARIS 1: identitas aplikasi (kiri) + pengaturan global (kanan) -->
+      <div class="pto-top">
+        <div class="flex items-center gap-3 min-w-0">
+          <button type="button" onclick="toggleSidebar()" class="pto-btn pto-btn-ghost pto-btn-icon" title="Buka / Tutup Menu Samping" aria-label="Buka atau tutup menu samping">
+            <i data-lucide="panel-left" class="w-4 h-4"></i>
           </button>
-          <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-teal-600 via-teal-700 to-emerald-800 text-white flex items-center justify-center shadow-sm">
+          <div class="w-10 h-10 shrink-0 rounded-2xl bg-gradient-to-br from-teal-600 via-teal-700 to-emerald-800 text-white flex items-center justify-center shadow-sm">
             <i data-lucide="clipboard-plus" class="w-5 h-5"></i>
           </div>
-          <div>
+          <div class="min-w-0">
             <div class="flex items-center gap-2">
-              <h1 class="text-base sm:text-lg font-extrabold text-slate-900 tracking-tight">PTO Farmasi Klinis</h1>
+              <h1 class="text-base sm:text-lg font-extrabold text-slate-900 tracking-tight truncate">PTO Farmasi Klinis</h1>
               <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-teal-50 text-teal-700 border border-teal-200">MIKA/F/FAR/020</span>
             </div>
-            <p class="text-xs text-slate-500">Pemantauan Terapi Obat, Deteksi DRP &amp; CPPT SOAP Terintegrasi</p>
+            <p class="hidden sm:block text-xs text-slate-500">Pemantauan Terapi Obat, Deteksi DRP &amp; CPPT SOAP Terintegrasi</p>
           </div>
         </div>
 
-        <!-- Controls -->
-        <div class="flex flex-wrap items-center gap-2">
-          
-          <!-- Tombol Pengalih Tema 8-Bit -->
-          <button type="button" onclick="toggle8BitTheme()" id="theme-8bit-btn" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border text-xs font-bold transition cursor-pointer bg-amber-50 hover:bg-amber-100 text-amber-900 border-amber-300" title="Aktifkan / Matikan Tema 8-Bit Retro">
-            <i data-lucide="gamepad-2" class="w-4 h-4 text-amber-700"></i>
-            <span id="theme-8bit-label">Tema: Modern</span>
-          </button>
-
-          <!-- Dropdown Pilih User / Apoteker -->
-          <div class="flex items-center bg-teal-50/80 border border-teal-200 rounded-xl p-1" title="Pilih User / Apoteker aktif">
-            <span class="pl-2 pr-1 text-teal-700"><i data-lucide="user-circle-2" class="w-4 h-4"></i></span>
-            <select id="user-selector" onchange="switchUser(this.value)" class="bg-transparent text-xs font-extrabold text-teal-900 pr-2 py-1 focus:outline-none cursor-pointer max-w-[140px] sm:max-w-[180px] truncate">
-            </select>
-            <button type="button" onclick="editCurrentUser()" class="p-1 rounded-lg text-teal-700 hover:text-sky-700 hover:bg-sky-100/80 transition cursor-pointer" title="Edit Nama User / APJ Aktif"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
-            <button type="button" onclick="createNewUser()" class="px-2 py-1 ml-0.5 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-[11px] font-bold transition cursor-pointer" title="Tambah User Baru">+ User</button>
-            <button type="button" onclick="deleteCurrentUser()" class="p-1 ml-0.5 rounded-lg text-teal-700 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer" title="Hapus User Aktif"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
-          </div>
-
-          <!-- Tombol Status Cloud & Pengaturan Server -->
-          <button type="button" onclick="openServerModal('db')" id="cloud-status-pill" class="inline-flex items-center gap-2 px-3 py-2 rounded-xl border text-xs font-bold transition cursor-pointer bg-slate-50 hover:bg-slate-100 text-slate-700 border-slate-200" title="Pengaturan Server (Supabase / Google Apps Script) & Shared Pool">
+        <div class="pto-tools">
+          <!-- Status cloud & pengaturan server -->
+          <button type="button" onclick="openServerModal('db')" id="cloud-status-pill" class="pto-btn pto-btn-ghost" title="Pengaturan Server (Supabase / Google Apps Script) & Shared Pool">
             <span id="cloud-status-dot" class="w-2 h-2 rounded-full bg-slate-400"></span>
             <span id="cloud-status-text">Offline (Lokal)</span>
-            <i data-lucide="settings-2" class="w-3.5 h-3.5 text-slate-400"></i>
+            <i data-lucide="settings-2" class="w-3.5 h-3.5"></i>
           </button>
 
-          <!-- Tombol Cepat Opsi Pengembang AI + PDF -->
-          <button type="button" onclick="openServerModal('ai')" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-bold transition cursor-pointer" title="Setup Integrasi AI & Referensi PDF">
+          <!-- AI + PDF -->
+          <button type="button" onclick="openServerModal('ai')" class="pto-btn pto-btn-soft-ind" title="Setup Integrasi AI & Referensi PDF">
             <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
             <span class="hidden lg:inline">AI + PDF</span>
           </button>
 
-          <!-- Dropdown Pilih Pasien -->
-          <div class="flex items-center bg-slate-50 border border-slate-200 rounded-xl p-1">
-            <span class="pl-2.5 pr-1 text-slate-400"><i data-lucide="users" class="w-4 h-4"></i></span>
-            <select id="patient-selector" onchange="switchPatient(this.value)" class="bg-transparent text-xs sm:text-sm font-bold text-slate-800 pr-6 py-1 focus:outline-none cursor-pointer max-w-[190px] sm:max-w-[260px] truncate">
-            </select>
+          <span class="pto-toolbar-sep"></span>
+
+          <!-- Pemilih tema -->
+          <div class="pto-popwrap">
+            <button type="button" id="theme-btn" data-pop-trigger="theme-pop" aria-haspopup="true" aria-expanded="false" onclick="togglePop('theme-pop')" class="pto-btn pto-btn-ghost" title="Ganti tema tampilan">
+              <span id="theme-current-dot" class="pto-theme-dot"></span>
+              <i data-lucide="palette" class="w-4 h-4"></i>
+              <span id="theme-current-name" class="pto-hide-xs">Tosca Klasik</span>
+              <i data-lucide="chevron-down" class="w-3.5 h-3.5"></i>
+            </button>
+            <div id="theme-pop" class="pto-pop pto-pop-theme" data-open="false" role="dialog" aria-label="Pilih tema tampilan">
+              <div class="pto-pop-title">Pilih tema tampilan</div>
+              <div class="pto-pop-sub">Arahkan kursor untuk pratinjau langsung, klik untuk memakainya.</div>
+              <div id="theme-grid" class="pto-theme-grid" onpointerleave="endThemePreview()"></div>
+              <div class="pto-pop-foot">
+                <label class="pto-switch" title="Matikan jika perangkat terasa berat">
+                  <input type="checkbox" id="fx-toggle" checked onchange="toggleFx(this.checked)" />
+                  <span class="track"></span>
+                  <span>Animasi latar</span>
+                </label>
+                <button type="button" onclick="randomTheme(event)" class="pto-btn pto-btn-soft pto-btn-sm">
+                  <i data-lucide="shuffle" class="w-3.5 h-3.5"></i> Acak tema
+                </button>
+              </div>
+            </div>
           </div>
 
-          <!-- Tombol Pasien Baru -->
-          <button type="button" onclick="createNewPatient()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs sm:text-sm font-bold transition shadow-xs cursor-pointer">
+          <!-- Menu user / apoteker -->
+          <div class="pto-popwrap">
+            <button type="button" id="user-chip" data-pop-trigger="user-pop" aria-haspopup="true" aria-expanded="false" onclick="togglePop('user-pop')" class="pto-btn pto-btn-ghost" title="Apoteker / user aktif">
+              <span id="user-chip-avatar" class="pto-chip-avatar">A</span>
+              <span id="user-chip-name" class="pto-hide-xs truncate max-w-[150px]">User</span>
+              <i data-lucide="chevron-down" class="w-3.5 h-3.5"></i>
+            </button>
+            <div id="user-pop" class="pto-pop" data-open="false" role="menu" aria-label="Menu user">
+              <div class="pto-pop-title">Apoteker aktif</div>
+              <div class="pto-pop-sub" style="margin-bottom:.55rem">Ganti user atau kelola daftar apoteker.</div>
+              <div class="pto-select-wrap">
+                <i data-lucide="user-circle-2"></i>
+                <select id="user-selector" onchange="switchUser(this.value)" aria-label="Pilih user aktif"></select>
+              </div>
+              <hr />
+              <button type="button" class="pto-menu-item" role="menuitem" onclick="closeAllPops(); editCurrentUser()"><i data-lucide="pencil"></i> Edit nama user aktif</button>
+              <button type="button" class="pto-menu-item" role="menuitem" onclick="closeAllPops(); createNewUser()"><i data-lucide="user-plus"></i> Tambah user baru</button>
+              <button type="button" class="pto-menu-item is-danger" role="menuitem" onclick="closeAllPops(); deleteCurrentUser()"><i data-lucide="trash-2"></i> Hapus user aktif</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- BARIS 2: pasien (kiri) + import / export / cetak (kanan) -->
+      <div class="pto-row2">
+        <div class="pto-patient">
+          <div class="pto-select-wrap" title="Pilih pasien">
+            <i data-lucide="users"></i>
+            <select id="patient-selector" onchange="switchPatient(this.value)" aria-label="Pilih pasien"></select>
+          </div>
+          <button type="button" onclick="createNewPatient()" class="pto-btn pto-btn-primary">
             <i data-lucide="user-plus" class="w-4 h-4"></i>
             <span>Pasien Baru</span>
           </button>
+        </div>
 
-          <!-- Tombol Import CSV/Excel -->
-          <label class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-xs sm:text-sm font-semibold transition cursor-pointer" title="Import CSV/Excel PTO">
-            <i data-lucide="upload" class="w-4 h-4 text-slate-500"></i>
+        <div class="pto-seg" role="group" aria-label="Import, ekspor, dan cetak">
+          <label title="Import CSV/Excel PTO">
+            <i data-lucide="upload" class="w-4 h-4"></i>
             <span class="hidden md:inline">Import</span>
             <input type="file" id="import-pto-input" accept=".csv,.xlsx,.xls" class="hidden" onchange="handleImportPTO(event)" />
           </label>
-
-          <!-- Tombol Quick Export Excel -->
-          <button type="button" onclick="exportPTOToExcel('xlsx')" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs sm:text-sm font-bold transition cursor-pointer" title="Export ke Excel Form PTO">
+          <button type="button" onclick="exportPTOToExcel('xlsx')" title="Export ke Excel Form PTO">
             <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
             <span class="hidden sm:inline">Excel</span>
           </button>
-
-          <!-- Tombol Print / PDF -->
-          <button type="button" onclick="triggerPrintPTO()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-bold transition cursor-pointer" title="Cetak atau Simpan PDF Form PTO">
+          <button type="button" onclick="triggerPrintPTO()" title="Cetak atau Simpan PDF Form PTO">
             <i data-lucide="printer" class="w-4 h-4"></i>
             <span class="hidden sm:inline">Cetak</span>
           </button>
@@ -926,16 +1429,17 @@ function doPost(e) {
         </nav>
       </div>
 
-      <!-- Footer Sidebar: Quick Theme & Shortcut -->
-      <div class="pt-4 mt-4 border-t border-slate-100 space-y-2">
-        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80 space-y-2">
+      <!-- Footer Sidebar: pilih tema cepat -->
+      <div class="pt-4 mt-4 border-t border-slate-100">
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80 space-y-2.5">
           <div class="text-[11px] font-bold text-slate-600 flex items-center justify-between">
             <span>Tampilan Antarmuka</span>
             <span id="sidebar-theme-tag" class="px-1.5 py-0.5 rounded bg-teal-100 text-teal-800 text-[10px] font-extrabold">MODERN</span>
           </div>
-          <button type="button" onclick="toggle8BitTheme()" class="w-full py-1.5 px-3 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold flex items-center justify-center gap-1.5 transition cursor-pointer">
-            <i data-lucide="gamepad-2" class="w-3.5 h-3.5 text-amber-400"></i>
-            <span>Ganti Mode 8-Bit / Modern</span>
+          <div id="sidebar-theme-dots" class="pto-dots"></div>
+          <button type="button" onclick="openThemePicker()" class="pto-btn pto-btn-dark pto-btn-block">
+            <i data-lucide="palette" class="w-3.5 h-3.5"></i>
+            <span>Pilih &amp; Pratinjau Tema</span>
           </button>
         </div>
       </div>
@@ -1132,23 +1636,25 @@ function doPost(e) {
             <h2 class="text-base font-bold text-slate-900">Matriks Tanda Vital &amp; Data Laboratorium Harian</h2>
             <p class="text-xs text-slate-500">Klik tombol <strong>Grafik</strong> pada parameter untuk melihat tren visual harian terhadap pita nilai normal.</p>
           </div>
-          <div class="flex flex-wrap items-center gap-2">
-            <button type="button" onclick="openLabPasteModal()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition shadow-xs cursor-pointer">
+          <div class="pto-toolbar">
+            <button type="button" onclick="openLabPasteModal()" class="pto-btn pto-btn-ind">
               <i data-lucide="clipboard-paste" class="w-3.5 h-3.5"></i> Paste Lab dari LIS
             </button>
-            <button type="button" onclick="clearAllLabAndVitalData()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold transition cursor-pointer" title="Hapus seluruh nilai TTV dan Lab pasien ini">
+            <button type="button" onclick="clearAllLabAndVitalData()" class="pto-btn pto-btn-danger" title="Hapus seluruh nilai TTV dan Lab pasien ini">
               <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Hapus Semua Lab
             </button>
-            <input type="text" id="lab-search-input" oninput="renderLabMatrix()" placeholder="Cari parameter (mis: Kalium, Kreatinin)..." class="rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs focus:bg-white focus:ring-2 focus:ring-teal-500 outline-none w-52" />
-            
-            <div class="inline-flex rounded-xl bg-slate-100 p-1">
-              <button type="button" id="btn-lab-all" onclick="setLabFilter('all')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-slate-900 shadow-2xs transition cursor-pointer">Semua (38)</button>
-              <button type="button" id="btn-lab-filled" onclick="setLabFilter('filled')" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition cursor-pointer">Hanya Terisi</button>
+            <span class="pto-toolbar-sep"></span>
+            <div class="pto-search">
+              <i data-lucide="search"></i>
+              <input type="text" id="lab-search-input" oninput="renderLabMatrix()" placeholder="Cari parameter (mis: Kalium)..." class="pto-field w-56" />
             </div>
-
-            <div class="flex items-center gap-1.5 bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1">
-              <input type="date" id="add-custom-date-input" class="text-xs bg-transparent text-slate-700 outline-none" />
-              <button type="button" onclick="addCustomMonitoringDate()" class="text-xs font-bold text-teal-600 hover:text-teal-700 px-2 py-0.5 rounded-lg hover:bg-teal-50 transition cursor-pointer">+ Tgl</button>
+            <div class="pto-seg" role="group" aria-label="Filter parameter">
+              <button type="button" id="btn-lab-all" onclick="setLabFilter('all')" class="is-on">Semua (38)</button>
+              <button type="button" id="btn-lab-filled" onclick="setLabFilter('filled')">Hanya Terisi</button>
+            </div>
+            <div class="pto-mini-group" title="Tambah kolom tanggal pemantauan">
+              <input type="date" id="add-custom-date-input" />
+              <button type="button" onclick="addCustomMonitoringDate()" class="pto-btn pto-btn-soft pto-btn-sm">+ Tgl</button>
             </div>
           </div>
         </div>
@@ -1196,13 +1702,13 @@ function doPost(e) {
             </div>
           </div>
           
-          <div class="flex flex-wrap items-center gap-2">
-            <button type="button" onclick="openSimrsPasteModal()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition shadow-xs cursor-pointer">
+          <div class="pto-toolbar">
+            <button type="button" onclick="openSimrsPasteModal()" class="pto-btn pto-btn-ind">
               <i data-lucide="clipboard-paste" class="w-3.5 h-3.5"></i> Paste dari SIMRS
             </button>
-            <input type="text" id="med-search-input" oninput="renderInpatientMedications()" placeholder="Cari nama obat / indikasi..." class="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs focus:bg-white focus:ring-2 focus:ring-teal-500 outline-none w-44" />
+            <input type="text" id="med-search-input" oninput="renderInpatientMedications()" placeholder="Cari nama obat / indikasi..." class="pto-field w-56" />
             
-            <select id="med-route-filter" onchange="renderInpatientMedications()" class="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-700 outline-none">
+            <select id="med-route-filter" onchange="renderInpatientMedications()" class="pto-field">
               <option value="all">Semua Rute</option>
               <option value="IV">Rute: IV</option>
               <option value="PO">Rute: PO</option>
@@ -1211,7 +1717,7 @@ function doPost(e) {
               <option value="RECTAL">Rute: Rectal</option>
             </select>
 
-            <select id="med-status-filter" onchange="renderInpatientMedications()" class="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-700 outline-none">
+            <select id="med-status-filter" onchange="renderInpatientMedications()" class="pto-field">
               <option value="all">Semua Status</option>
               <option value="active">Hanya Aktif / Lanjut</option>
               <option value="stopped">Hanya Dihentikan (STOP)</option>
@@ -1254,7 +1760,7 @@ function doPost(e) {
             </div>
             <div class="sm:col-span-3 flex gap-2">
               <input type="text" id="med-indikasi" placeholder="Indikasi Klinis..." class="flex-1 min-w-0 rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:ring-2 focus:ring-teal-500" />
-              <button type="button" id="med-save-btn" onclick="saveInpatientMedication()" class="px-3.5 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold whitespace-nowrap transition shadow-xs cursor-pointer">Simpan Obat</button>
+              <button type="button" id="med-save-btn" onclick="saveInpatientMedication()" class="pto-btn pto-btn-primary">Simpan Obat</button>
             </div>
           </div>
         </div>
@@ -1273,8 +1779,8 @@ function doPost(e) {
               <p class="text-xs text-slate-500">Rekonsiliasi obat sebelum masuk RS &amp; status kelanjutannya</p>
             </div>
             <div class="flex items-center gap-1.5">
-              <button type="button" onclick="openSimrsPasteModal('rpo')" class="px-2.5 py-1.5 rounded-xl bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200 text-xs font-bold transition cursor-pointer" title="Paste RPO dari SIMRS">Paste SIMRS</button>
-              <button type="button" onclick="addRpoRow()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold transition cursor-pointer">+ Tambah</button>
+              <button type="button" onclick="openSimrsPasteModal('rpo')" class="pto-btn pto-btn-soft pto-btn-sm" title="Paste RPO dari SIMRS">Paste SIMRS</button>
+              <button type="button" onclick="addRpoRow()" class="pto-btn pto-btn-primary pto-btn-sm">+ Tambah</button>
             </div>
           </div>
           <div id="rpo-list-container" class="space-y-3"></div>
@@ -1287,8 +1793,8 @@ function doPost(e) {
               <p class="text-xs text-slate-500">Terapi yang dilanjutkan pasien saat pulang dari rumah sakit</p>
             </div>
             <div class="flex items-center gap-1.5">
-              <button type="button" onclick="openSimrsPasteModal('discharge')" class="px-2.5 py-1.5 rounded-xl bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200 text-xs font-bold transition cursor-pointer" title="Paste Obat Pulang dari SIMRS">Paste SIMRS</button>
-              <button type="button" onclick="addDischargeMedRow()" class="px-3 py-1.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold transition cursor-pointer">+ Tambah</button>
+              <button type="button" onclick="openSimrsPasteModal('discharge')" class="pto-btn pto-btn-soft pto-btn-sm" title="Paste Obat Pulang dari SIMRS">Paste SIMRS</button>
+              <button type="button" onclick="addDischargeMedRow()" class="pto-btn pto-btn-primary pto-btn-sm">+ Tambah</button>
             </div>
           </div>
           <div id="discharge-med-container" class="space-y-3"></div>
@@ -1334,9 +1840,6 @@ function doPost(e) {
             <button type="button" onclick="pullObjectiveSummary('meds')" class="inline-flex items-center gap-1 text-[11px] font-bold text-teal-700 bg-teal-50 hover:bg-teal-100 border border-teal-200 px-2.5 py-1.5 rounded-lg transition cursor-pointer">
               <i data-lucide="pill" class="w-3.5 h-3.5"></i> Tarik Obat Aktif &amp; Stop
             </button>
-            <button type="button" onclick="attachCrClToSoapObjective()" class="inline-flex items-center gap-1 text-[11px] font-bold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 px-2.5 py-1.5 rounded-lg transition cursor-pointer" title="Hitung otomatis CrCl dari data pasien/kalkulator dan lampirkan ke Objective (O)">
-              <i data-lucide="calculator" class="w-3.5 h-3.5"></i> Attach Hitungan CrCl
-            </button>
             <button type="button" onclick="insertDrpTemplate()" class="inline-flex items-center gap-1 text-[11px] font-bold text-amber-800 bg-amber-50 hover:bg-amber-100 border border-amber-200 px-2.5 py-1.5 rounded-lg transition cursor-pointer">
               <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Template DRP
             </button>
@@ -1348,15 +1851,11 @@ function doPost(e) {
           </div>
 
           <div class="bg-sky-50/50 p-3.5 rounded-2xl border border-sky-200/80">
-            <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
-              <label class="text-xs font-extrabold text-sky-900">
-                O — Objective (TTV, Hasil Lab, CrCl &amp; Regimen Terapi Aktif)
-              </label>
-              <button type="button" onclick="attachCrClToSoapObjective()" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-[11px] font-bold transition shadow-2xs cursor-pointer" title="Lampirkan hasil hitungan CrCl Cockcroft-Gault ke kolom O">
-                <i data-lucide="paperclip" class="w-3 h-3"></i> + Attach CrCl ke O
-              </button>
-            </div>
-            <textarea id="soap-o" rows="6" class="w-full rounded-xl border border-sky-300 bg-white px-3.5 py-2.5 text-sm leading-relaxed focus:ring-2 focus:ring-sky-500 outline-none" placeholder="Hasil TTV, laboratorium, hitungan CrCl, dan regimen obat saat ini..."></textarea>
+            <label class="block text-xs font-extrabold text-sky-900 mb-1.5 flex items-center justify-between">
+              <span>O — Objective (TTV, Hasil Lab &amp; Regimen Terapi Aktif)</span>
+              <span class="text-[10px] font-semibold text-sky-700">Kolom Diperlebar</span>
+            </label>
+            <textarea id="soap-o" rows="6" class="w-full rounded-xl border border-sky-300 bg-white px-3.5 py-2.5 text-sm leading-relaxed focus:ring-2 focus:ring-sky-500 outline-none" placeholder="Hasil TTV, laboratorium, dan regimen obat saat ini..."></textarea>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -1411,11 +1910,11 @@ function doPost(e) {
             </div>
           </div>
 
-          <div class="flex flex-wrap items-center gap-2">
-            <button type="button" onclick="sendAllDrpToSoap()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold transition shadow-xs cursor-pointer">
+          <div class="pto-toolbar">
+            <button type="button" onclick="sendAllDrpToSoap()" class="pto-btn pto-btn-primary">
               <i data-lucide="send" class="w-3.5 h-3.5"></i> Kirim Semua DRP ke SOAP (A &amp; P)
             </button>
-            <button type="button" onclick="runTabDrpAiAnalysis()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition shadow-xs cursor-pointer">
+            <button type="button" onclick="runTabDrpAiAnalysis()" class="pto-btn pto-btn-ind">
               <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Analisis AI + Referensi PDF
             </button>
           </div>
@@ -1552,7 +2051,7 @@ function doPost(e) {
               <i data-lucide="table" class="w-3.5 h-3.5"></i> Simpan ke Matriks Lab
             </button>
             <button type="button" onclick="saveCrClToLabAndSoap('soap')" class="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold transition cursor-pointer">
-              <i data-lucide="paperclip" class="w-3.5 h-3.5"></i> Attach ke SOAP (Bagian O)
+              <i data-lucide="file-plus-2" class="w-3.5 h-3.5"></i> Sisipkan ke SOAP
             </button>
           </div>
         </div>
@@ -1808,16 +2307,16 @@ function doPost(e) {
           <h2 class="text-base font-bold text-slate-900">Pratinjau &amp; Export Formulir Pemantauan Terapi Obat</h2>
           <p class="text-xs text-slate-500">Tata letak formulir standar siap cetak A4 Landscape atau di-export ke Excel (.xlsx) &amp; CSV sesuai kolom asli.</p>
         </div>
-        <div class="flex flex-wrap items-center gap-2.5">
-          <button type="button" onclick="exportPTOToExcel('xlsx')" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold transition shadow-xs cursor-pointer">
+        <div class="pto-toolbar">
+          <button type="button" onclick="exportPTOToExcel('xlsx')" class="pto-btn pto-btn-primary">
             <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
             <span>Export Excel (.xlsx) Form PTO</span>
           </button>
-          <button type="button" onclick="exportPTOToExcel('csv')" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 text-xs sm:text-sm font-semibold transition cursor-pointer">
+          <button type="button" onclick="exportPTOToExcel('csv')" class="pto-btn pto-btn-ghost">
             <i data-lucide="file-down" class="w-4 h-4"></i>
             <span>Export CSV (.csv)</span>
           </button>
-          <button type="button" onclick="triggerPrintPTO()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-bold transition shadow-xs cursor-pointer">
+          <button type="button" onclick="triggerPrintPTO()" class="pto-btn pto-btn-dark">
             <i data-lucide="printer" class="w-4 h-4"></i>
             <span>Cetak / Simpan PDF (A4)</span>
           </button>
@@ -1986,33 +2485,292 @@ function doPost(e) {
     // =========================================================================
     // 0. SIDEBAR NAVIGATION & TEMA 8-BIT RETRO CONTROLLER
     // =========================================================================
-    const THEME_STORAGE_KEY = 'pto_klinis_pro_theme_8bit_v1';
+    const THEME_STORAGE_KEY = 'pto_klinis_pro_theme_v2';
+    const THEME_FX_KEY = 'pto_klinis_pro_theme_fx_v1';
+    const LEGACY_8BIT_KEY = 'pto_klinis_pro_theme_8bit_v1';
 
-    function apply8BitTheme(enabled) {
-      const body = document.body;
-      const btnLabel = document.getElementById('theme-8bit-label');
-      const btn = document.getElementById('theme-8bit-btn');
-      const sideTag = document.getElementById('sidebar-theme-tag');
+    // sw = [latar halaman, kartu, aksen utama, aksen kedua, warna teks] -> dipakai untuk miniatur pratinjau
+    const THEMES = [
+      { id: 'modern',  name: 'Tosca Klasik', tag: 'MODERN',  desc: 'Bersih dan netral. Tampilan asli aplikasi.', sw: ['#f8fafc', '#ffffff', '#0d9488', '#4f46e5', '#0f172a'] },
+      { id: 'samudra', name: 'Samudra',      tag: 'SAMUDRA', desc: 'Biru laut dengan gelembung dan ombak tipis.', sw: ['#e4f1f8', '#ffffff', '#0369a1', '#0f766e', '#0b2540'] },
+      { id: 'senja',   name: 'Senja',        tag: 'SENJA',   desc: 'Oranye hangat menuju ungu, matahari terbenam.', sw: ['#ffe9dc', '#fffdfa', '#c2410c', '#6d28d9', '#3b1d12'] },
+      { id: 'sakura',  name: 'Sakura',       tag: 'SAKURA',  desc: 'Pink pastel dan mint, kelopak berjatuhan.', sw: ['#fbeaf4', '#fffbfd', '#db2777', '#0f766e', '#4a1d3d'] },
+      { id: 'rimba',   name: 'Rimba',        tag: 'RIMBA',   desc: 'Hijau hutan, sudut daun, berkas cahaya pagi.', sw: ['#e8eedd', '#fbfcf7', '#2d6a4f', '#a16207', '#1c2a20'] },
+      { id: 'aurora',  name: 'Aurora',       tag: 'AURORA',  desc: 'Mode malam, nyaman untuk shift jaga.', sw: ['#0b1226', '#182141', '#0891b2', '#7c3aed', '#e8edff'], dark: true },
+      { id: '8bit',    name: '8-Bit Retro',  tag: '8-BIT',   desc: 'Arcade pixel, seperti sebelumnya.', sw: ['#e6e2d3', '#fdfbf7', '#0d9488', '#f59e0b', '#18181b'] }
+    ];
 
-      if (enabled) {
-        body.classList.add('theme-8bit');
-        if (btnLabel) btnLabel.textContent = 'Tema: 8-BIT ON';
-        if (btn) btn.className = 'inline-flex items-center gap-1.5 px-3 py-2 border text-xs font-bold transition cursor-pointer bg-amber-300 text-slate-950 border-slate-950';
-        if (sideTag) sideTag.textContent = '8-BIT RETRO';
-      } else {
-        body.classList.remove('theme-8bit');
-        if (btnLabel) btnLabel.textContent = 'Tema: Modern';
-        if (btn) btn.className = 'inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border text-xs font-bold transition cursor-pointer bg-amber-50 hover:bg-amber-100 text-amber-900 border-amber-300';
-        if (sideTag) sideTag.textContent = 'MODERN';
-      }
-      localStorage.setItem(THEME_STORAGE_KEY, enabled ? '1' : '0');
+    let currentThemeId = 'modern';
+    let previewTimer = null;
+    let fxBuiltFor = null;
+    let themeSwitching = false;
+
+    function getTheme(id) { return THEMES.find(t => t.id === id); }
+    function prefersReducedMotion() { return window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches; }
+
+    // ---------- Penerapan visual (dipakai untuk pratinjau & komit) ----------
+    function paintTheme(id) {
+      const b = document.body;
+      b.classList.toggle('theme-8bit', id === '8bit');
+      if (id === 'modern' || id === '8bit') b.removeAttribute('data-skin');
+      else b.setAttribute('data-skin', '1');
+      b.dataset.theme = id;
+      buildFx(id);
     }
 
-    function toggle8BitTheme() {
-      const isCurrently8Bit = document.body.classList.contains('theme-8bit');
-      const nextState = !isCurrently8Bit;
-      apply8BitTheme(nextState);
-      showToast(nextState ? 'Mode 8-Bit Retro diaktifkan!' : 'Kembali ke Mode Modern', 'info');
+    function themeGradient(t) { return `linear-gradient(135deg, ${t.sw[2]} 50%, ${t.sw[3]} 50%)`; }
+
+    function labelTheme(id) {
+      const t = getTheme(id) || THEMES[0];
+      const nm = document.getElementById('theme-current-name');
+      const dot = document.getElementById('theme-current-dot');
+      const tag = document.getElementById('sidebar-theme-tag');
+      if (nm) nm.textContent = t.name;
+      if (dot) dot.style.background = themeGradient(t);
+      if (tag) tag.textContent = t.tag;
+      document.querySelectorAll('[data-theme-id]').forEach(el => el.setAttribute('aria-pressed', String(el.dataset.themeId === id)));
+    }
+
+    function commitTheme(id) {
+      currentThemeId = id;
+      paintTheme(id);
+      labelTheme(id);
+      try { localStorage.setItem(THEME_STORAGE_KEY, id); } catch (e) {}
+    }
+
+    // Ganti tema (klik). Jika browser mendukung, tampilkan efek "gelombang" dari titik klik.
+    function setTheme(id, ev) {
+      if (!getTheme(id) || id === currentThemeId || themeSwitching) { clearTimeout(previewTimer); paintTheme(currentThemeId); return; }
+      clearTimeout(previewTimer);
+      const name = getTheme(id).name;
+      const done = () => showToast(`Tema ${name} aktif.`, 'info');
+      const canAnimate = document.startViewTransition && !prefersReducedMotion() && ev && typeof ev.clientX === 'number';
+      if (!canAnimate) { commitTheme(id); done(); return; }
+      const x = ev.clientX || window.innerWidth / 2, y = ev.clientY || 60;
+      const r = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y));
+      themeSwitching = true;
+      paintTheme(currentThemeId); // kembalikan dulu dari pratinjau agar gelombang terlihat jelas
+      let vt;
+      try { vt = document.startViewTransition(() => commitTheme(id)); } catch (e) { themeSwitching = false; commitTheme(id); done(); return; }
+      vt.ready.then(() => {
+        document.documentElement.animate(
+          { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${r}px at ${x}px ${y}px)`] },
+          { duration: 650, easing: 'cubic-bezier(.22,.7,.2,1)', pseudoElement: '::view-transition-new(root)' }
+        );
+      }).catch(() => {});
+      vt.finished.finally(() => { themeSwitching = false; done(); });
+    }
+
+    function previewTheme(id) {
+      if (themeSwitching) return;
+      clearTimeout(previewTimer);
+      previewTimer = setTimeout(() => paintTheme(id), 60);
+    }
+    function endThemePreview() {
+      if (themeSwitching) return;
+      clearTimeout(previewTimer);
+      previewTimer = setTimeout(() => paintTheme(currentThemeId), 90);
+    }
+
+    function randomTheme(ev) {
+      const pool = THEMES.filter(t => t.id !== currentThemeId);
+      setTheme(pool[Math.floor(Math.random() * pool.length)].id, ev);
+    }
+
+    // Kompatibilitas: tombol lama "Ganti Mode 8-Bit / Modern"
+    function toggle8BitTheme() { setTheme(currentThemeId === '8bit' ? 'modern' : '8bit'); }
+
+    // ---------- Kartu pemilih tema & titik cepat di sidebar ----------
+    function themeThumb(t) {
+      const [page, card, acc, acc2, ink] = t.sw;
+      return `<span class="pto-tprev" style="background:${page}">
+        <i style="left:0;top:0;bottom:0;width:24%;background:${card};border-right:1px solid rgba(0,0,0,.08)"></i>
+        <i style="left:6%;top:9px;width:12%;height:5px;border-radius:3px;background:${acc}"></i>
+        <i style="left:6%;top:19px;width:12%;height:5px;border-radius:3px;background:${ink};opacity:.25"></i>
+        <i style="left:6%;top:29px;width:12%;height:5px;border-radius:3px;background:${ink};opacity:.25"></i>
+        <i style="left:30%;top:9px;width:44%;height:8px;border-radius:4px;background:${acc}"></i>
+        <i style="left:30%;top:23px;width:62%;height:6px;border-radius:3px;background:${ink};opacity:.28"></i>
+        <i style="left:30%;top:33px;width:50%;height:6px;border-radius:3px;background:${ink};opacity:.18"></i>
+        <i style="left:30%;top:43px;width:26%;height:9px;border-radius:5px;background:${acc2}"></i>
+      </span>`;
+    }
+
+    function renderThemeCards() {
+      const grid = document.getElementById('theme-grid');
+      if (!grid || grid.dataset.ready === '1') { labelTheme(currentThemeId); return; }
+      grid.dataset.ready = '1';
+      grid.innerHTML = THEMES.map(t => `
+        <button type="button" class="pto-tcard" data-theme-id="${t.id}" aria-pressed="${t.id === currentThemeId}"
+          onpointerenter="previewTheme('${t.id}')" onfocus="previewTheme('${t.id}')" onblur="endThemePreview()"
+          onclick="setTheme('${t.id}', event)">
+          ${themeThumb(t)}
+          <span class="pto-tick">&#10003;</span>
+          <span class="pto-tname">${t.name}${t.dark ? '<span class="pto-tbadge">Gelap</span>' : ''}</span>
+          <span class="pto-tdesc">${t.desc}</span>
+        </button>`).join('');
+      labelTheme(currentThemeId);
+    }
+
+    function renderThemeDots() {
+      const box = document.getElementById('sidebar-theme-dots');
+      if (!box) return;
+      box.innerHTML = THEMES.map(t => `<button type="button" class="pto-dot" data-theme-id="${t.id}" aria-pressed="${t.id === currentThemeId}" aria-label="Tema ${t.name}" title="${t.name}"
+        style="background:${themeGradient(t)}" onclick="setTheme('${t.id}', event)"></button>`).join('');
+    }
+
+    // ---------- Popover (menu user & pemilih tema) ----------
+    function closeAllPops(exceptId) {
+      document.querySelectorAll('.pto-pop[data-open="true"]').forEach(p => {
+        if (p.id === exceptId) return;
+        p.dataset.open = 'false';
+        const trg = document.querySelector(`[data-pop-trigger="${p.id}"]`);
+        if (trg) trg.setAttribute('aria-expanded', 'false');
+        if (p.id === 'theme-pop') endThemePreview();
+      });
+    }
+
+    function togglePop(id, force) {
+      const p = document.getElementById(id);
+      if (!p) return;
+      const open = typeof force === 'boolean' ? force : p.dataset.open !== 'true';
+      closeAllPops(open ? id : null);
+      p.dataset.open = String(open);
+      const trg = document.querySelector(`[data-pop-trigger="${id}"]`);
+      if (trg) trg.setAttribute('aria-expanded', String(open));
+      if (open && id === 'theme-pop') {
+        renderThemeCards();
+        if (window.lucide) lucide.createIcons();
+      }
+      if (!open && id === 'theme-pop') endThemePreview();
+    }
+
+    function openThemePicker() {
+      if (typeof closeMobileSidebar === 'function') closeMobileSidebar();
+      setTimeout(() => togglePop('theme-pop', true), 40);
+    }
+
+    function refreshUserChip() {
+      const u = (typeof getCurrentUser === 'function') ? getCurrentUser() : null;
+      const name = (u && u.name) ? u.name : 'User';
+      const n = document.getElementById('user-chip-name');
+      const a = document.getElementById('user-chip-avatar');
+      if (n) n.textContent = name;
+      if (a) a.textContent = (name.replace(/^apt\.?\s*/i, '').trim()[0] || 'U').toUpperCase();
+    }
+
+    // ---------- Efek latar bertema ----------
+    const rnd = (a, b) => a + Math.random() * (b - a);
+    function fxCount(n) { return Math.max(4, Math.round(n * (window.innerWidth < 640 ? 0.5 : 1))); }
+    const WAVE_SVG = (c, o) => `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 150' preserveAspectRatio='none'%3E%3Cpath d='M0 75 C150 20 350 130 600 75 S1050 20 1200 75 V150 H0Z' fill='${c}' fill-opacity='${o}'/%3E%3C/svg%3E")`;
+
+    const FX_BUILDERS = {
+      sakura() {
+        let h = '';
+        for (let i = 0; i < fxCount(18); i++) {
+          h += `<span class="fx-petal" style="left:${rnd(0, 100).toFixed(1)}%;--s:${rnd(10, 20).toFixed(0)}px;--d:${rnd(13, 24).toFixed(1)}s;--dl:-${rnd(0, 24).toFixed(1)}s;--sw:${rnd(30, 90).toFixed(0)}"></span>`;
+        }
+        return h;
+      },
+      samudra() {
+        let h = `<span class="fx-wave" style="background-image:${WAVE_SVG('%230ea5e9', '.16')};--d:30s;height:170px"></span>`
+              + `<span class="fx-wave" style="background-image:${WAVE_SVG('%230369a1', '.13')};--d:20s;height:120px;animation-direction:reverse"></span>`;
+        for (let i = 0; i < fxCount(14); i++) {
+          h += `<span class="fx-bubble" style="left:${rnd(0, 100).toFixed(1)}%;--s:${rnd(8, 26).toFixed(0)}px;--d:${rnd(12, 22).toFixed(1)}s;--dl:-${rnd(0, 22).toFixed(1)}s;--sw:${rnd(-40, 40).toFixed(0)}"></span>`;
+        }
+        return h;
+      },
+      senja() {
+        return `<span class="fx-glow" style="left:-8%;top:-14%;width:520px;height:520px;background:rgba(167,139,250,.38)"></span>`
+             + `<span class="fx-sun"></span>`
+             + `<span class="fx-cloud" style="top:12%;--d:70s;--dl:-10s"></span>`
+             + `<span class="fx-cloud" style="top:34%;width:36vw;height:90px;--d:95s;--dl:-55s;opacity:.7"></span>`
+             + `<span class="fx-cloud" style="top:58%;width:52vw;--d:120s;--dl:-30s;opacity:.5"></span>`;
+      },
+      rimba() {
+        let h = '';
+        for (let i = 0; i < 4; i++) h += `<span class="fx-beam" style="--x:${(8 + i * 24 + rnd(-4, 4)).toFixed(0)}%;--dl:-${(i * 2.3).toFixed(1)}s"></span>`;
+        for (let i = 0; i < fxCount(10); i++) {
+          h += `<span class="fx-leaf" style="left:${rnd(0, 100).toFixed(1)}%;--s:${rnd(14, 28).toFixed(0)}px;--d:${rnd(22, 36).toFixed(1)}s;--dl:-${rnd(0, 36).toFixed(1)}s;--sw:${rnd(40, 110).toFixed(0)}"></span>`;
+        }
+        return h;
+      },
+      aurora() {
+        let h = `<span class="fx-blob" style="left:-8%;top:-10%;width:48vw;height:48vw;background:#6d28d9;--d:22s;--tx:12vw;--ty:10vh"></span>`
+              + `<span class="fx-blob" style="right:-10%;top:4%;width:44vw;height:44vw;background:#0e7490;--d:26s;--tx:-10vw;--ty:14vh;opacity:.45"></span>`
+              + `<span class="fx-blob" style="left:30%;bottom:-24%;width:46vw;height:40vw;background:#4338ca;--d:30s;--tx:8vw;--ty:-12vh;opacity:.35"></span>`;
+        for (let i = 0; i < fxCount(46); i++) {
+          h += `<span class="fx-star" style="left:${rnd(0, 100).toFixed(1)}%;top:${rnd(0, 100).toFixed(1)}%;--d:${rnd(3, 8).toFixed(1)}s;--dl:-${rnd(0, 8).toFixed(1)}s"></span>`;
+        }
+        return h;
+      }
+    };
+
+    function buildFx(id) {
+      if (fxBuiltFor === id) return;
+      fxBuiltFor = id;
+      const root = document.getElementById('theme-fx');
+      if (!root) return;
+      root.innerHTML = '';
+      const gen = FX_BUILDERS[id];
+      if (!gen) return;
+      const layer = document.createElement('div');
+      layer.className = 'fx-layer';
+      layer.style.setProperty('--depth', id === 'aurora' ? '26' : '12');
+      layer.innerHTML = gen();
+      root.appendChild(layer);
+    }
+
+    function toggleFx(on) {
+      document.body.classList.toggle('fx-off', !on);
+      try { localStorage.setItem(THEME_FX_KEY, on ? '1' : '0'); } catch (e) {}
+    }
+
+    function initTheme() {
+      let id = 'modern', fxOn = true;
+      try {
+        const saved = localStorage.getItem(THEME_STORAGE_KEY);
+        if (saved && getTheme(saved)) id = saved;
+        else if (localStorage.getItem(LEGACY_8BIT_KEY) === '1') id = '8bit';
+        fxOn = localStorage.getItem(THEME_FX_KEY) !== '0';
+      } catch (e) {}
+      document.body.classList.toggle('fx-off', !fxOn);
+      const fxBox = document.getElementById('fx-toggle');
+      if (fxBox) fxBox.checked = fxOn;
+      currentThemeId = id;
+      paintTheme(id);
+      renderThemeDots();
+      renderThemeCards();
+      labelTheme(id);
+      refreshUserChip();
+
+      // Tinggi header -> offset sidebar otomatis
+      const hdr = document.querySelector('header.pto-header');
+      if (hdr) {
+        const setH = () => document.documentElement.style.setProperty('--hdr-h', hdr.offsetHeight + 'px');
+        setH();
+        if ('ResizeObserver' in window) new ResizeObserver(setH).observe(hdr);
+        window.addEventListener('resize', setH);
+        const onScroll = () => hdr.classList.toggle('is-scrolled', window.scrollY > 6);
+        window.addEventListener('scroll', onScroll, { passive: true });
+        onScroll();
+      }
+
+      // Parallax lembut mengikuti kursor (hanya perangkat dengan mouse)
+      if (window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+        let raf = 0;
+        window.addEventListener('pointermove', (e) => {
+          if (raf || !document.body.hasAttribute('data-skin')) return;
+          raf = requestAnimationFrame(() => {
+            raf = 0;
+            const fx = document.getElementById('theme-fx');
+            if (!fx) return;
+            fx.style.setProperty('--mx', ((e.clientX / window.innerWidth) - 0.5).toFixed(3));
+            fx.style.setProperty('--my', ((e.clientY / window.innerHeight) - 0.5).toFixed(3));
+          });
+        }, { passive: true });
+      }
+
+      document.addEventListener('pointerdown', (e) => { if (!e.target.closest('.pto-popwrap')) closeAllPops(); });
     }
 
     function toggleSidebar() {
@@ -2540,11 +3298,13 @@ function doPost(e) {
       const sel = document.getElementById('user-selector');
       if (!sel) return;
       sel.innerHTML = appState.users.map(u => `<option value="${u.id}" ${u.id === appState.currentUserId ? 'selected' : ''}>${escapeHtml(u.name)}</option>`).join('');
+      try { refreshUserChip(); } catch (e) {}
     }
 
     function switchUser(userId) {
       appState.currentUserId = userId;
       localStorage.setItem(ACTIVE_USER_KEY, userId);
+      try { refreshUserChip(); } catch (e) {}
       const user = getCurrentUser();
       const p = getCurrentPatient();
       if (p) {
@@ -2987,11 +3747,11 @@ function doPost(e) {
       const btnFilled = document.getElementById('btn-lab-filled');
       if (!btnAll || !btnFilled) return;
       if (filterMode === 'all') {
-        btnAll.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-slate-900 shadow-2xs transition cursor-pointer';
-        btnFilled.className = 'px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition cursor-pointer';
+        btnAll.className = 'is-on';
+        btnFilled.className = '';
       } else {
-        btnFilled.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-slate-900 shadow-2xs transition cursor-pointer';
-        btnAll.className = 'px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition cursor-pointer';
+        btnFilled.className = 'is-on';
+        btnAll.className = '';
       }
       renderLabMatrix();
     }
@@ -3919,66 +4679,6 @@ function doPost(e) {
       showToast('Data berhasil ditarik ke kolom Objective (O).', 'success');
     }
 
-    function buildCrClAttachmentString() {
-      const p = getCurrentPatient();
-      if (!p) return null;
-
-      // Prioritaskan input yang sedang ada di kalkulator jika valid; jika kosong, hitung otomatis dari profil pasien
-      let age = parseFlexibleNumber(document.getElementById('crcl-age')?.value);
-      let wt = parseFlexibleNumber(document.getElementById('crcl-weight')?.value);
-      let scr = parseFlexibleNumber(document.getElementById('crcl-scr')?.value);
-      let gender = document.getElementById('crcl-gender')?.value || p.jenisKelamin || 'Perempuan';
-
-      if (isNaN(age)) {
-        age = parseFlexibleNumber(p.usiaText);
-        if (isNaN(age) && p.tglLahir) {
-          const dob = new Date(p.tglLahir + 'T00:00:00');
-          if (!isNaN(dob.getTime())) {
-            const ageDate = new Date(Date.now() - dob.getTime());
-            age = Math.max(0, ageDate.getUTCFullYear() - 1970);
-          }
-        }
-      }
-      if (isNaN(wt)) wt = parseFlexibleNumber(p.beratBadan);
-      if (isNaN(scr)) {
-        const dates = getMonitoringDates(p);
-        for (let i = dates.length - 1; i >= 0; i--) {
-          if (p.labs?.kreatinin?.[dates[i]]) {
-            scr = parseFlexibleNumber(p.labs.kreatinin[dates[i]]);
-            if (!isNaN(scr)) break;
-          }
-        }
-      }
-
-      if (isNaN(age) || isNaN(wt) || isNaN(scr) || scr <= 0 || wt <= 0 || age < 0) {
-        return null;
-      }
-
-      const isFemale = String(gender).toLowerCase().startsWith('p');
-      let crcl = ((140 - age) * wt) / (72 * scr);
-      if (isFemale) crcl *= 0.85;
-      crcl = Math.max(0, Math.round(crcl * 10) / 10);
-
-      let statusLabel = 'Fungsi Ginjal Baik (>= 60 mL/mnt)';
-      if (crcl < 30) statusLabel = 'Gangguan Ginjal Berat (< 30 mL/mnt)';
-      else if (crcl < 60) statusLabel = 'Penurunan Fungsi Ginjal Moderat (30-59 mL/mnt)';
-
-      return `[Fungsi Ginjal - Cockcroft-Gault]: CrCl = ${crcl.toFixed(1)} mL/menit (${statusLabel}) | Parameter: Usia ${age} thn, BB ${wt} kg, SrCr ${scr} mg/dL, ${isFemale ? 'P (×0,85)' : 'L (×1,0)'}`;
-    }
-
-    function attachCrClToSoapObjective() {
-      const attachment = buildCrClAttachmentString();
-      if (!attachment) {
-        showToast('Data Usia, BB, atau Serum Kreatinin belum lengkap. Lengkapi di Data Pasien/Lab atau tab Kalkulator.', 'warning');
-        setActiveTab('tab-calc');
-        return;
-      }
-      const soapO = document.getElementById('soap-o');
-      if (!soapO) return;
-      soapO.value = soapO.value ? (soapO.value.trim() + '\n' + attachment) : attachment;
-      showToast('Hasil hitungan CrCl berhasil dilampirkan ke Objective (O)!', 'success');
-    }
-
     function insertDrpTemplate() {
       const soapA = document.getElementById('soap-a');
       const soapP = document.getElementById('soap-p');
@@ -4374,62 +5074,31 @@ function doPost(e) {
       { name: 'Dexamethasone (IV/PO)', doseMin: 0.15, doseMax: 0.6, freqPerDay: 1, maxDailyMg: 16, unit: 'mg/kg/hari', isDaily: true, note: 'Croup: 0,15-0,6 mg/kg dosis tunggal' }
     ];
 
-    function parseFlexibleNumber(val) {
-      if (val === null || val === undefined) return NaN;
-      const str = String(val).trim();
-      if (!str) return NaN;
-      const match = str.match(/-?\d+(?:[.,]\d+)?/);
-      if (!match) return NaN;
-      return parseFloat(match[0].replace(',', '.'));
-    }
-
     function syncCalcFromPatient(notify = false) {
       const p = getCurrentPatient();
       if (!p) return;
-
-      let ageNum = parseFlexibleNumber(p.usiaText);
-      if (isNaN(ageNum) && p.tglLahir) {
-        const dob = new Date(p.tglLahir + 'T00:00:00');
-        if (!isNaN(dob.getTime())) {
-          const ageDate = new Date(Date.now() - dob.getTime());
-          ageNum = Math.max(0, ageDate.getUTCFullYear() - 1970);
-        }
-      }
-
-      const wtNum = parseFlexibleNumber(p.beratBadan);
+      const ageNum = parseIndoNumber(p.usiaText);
+      const wtNum = parseIndoNumber(p.beratBadan);
       const dates = getMonitoringDates(p);
       let latestCr = NaN;
       for (let i = dates.length - 1; i >= 0; i--) {
         if (p.labs?.kreatinin?.[dates[i]]) {
-          latestCr = parseFlexibleNumber(p.labs.kreatinin[dates[i]]);
-          if (!isNaN(latestCr)) break;
+          latestCr = parseIndoNumber(p.labs.kreatinin[dates[i]]);
+          break;
         }
       }
 
-      const ageEl = document.getElementById('crcl-age');
-      const wtEl = document.getElementById('crcl-weight');
-      const scrEl = document.getElementById('crcl-scr');
-      const genderEl = document.getElementById('crcl-gender');
-
-      if (ageEl && !isNaN(ageNum)) {
-        ageEl.value = ageNum;
-        const pedAgeEl = document.getElementById('ped-age-val');
-        const pedUnitEl = document.getElementById('ped-age-unit');
-        if (pedAgeEl) pedAgeEl.value = ageNum;
-        if (pedUnitEl) pedUnitEl.value = 'years';
+      if (!isNaN(ageNum)) {
+        document.getElementById('crcl-age').value = ageNum;
+        document.getElementById('ped-age-val').value = ageNum;
+        document.getElementById('ped-age-unit').value = 'years';
       }
-      if (wtEl && !isNaN(wtNum)) {
-        wtEl.value = wtNum;
-        const pedWtEl = document.getElementById('ped-weight');
-        if (pedWtEl) pedWtEl.value = wtNum;
+      if (!isNaN(wtNum)) {
+        document.getElementById('crcl-weight').value = wtNum;
+        document.getElementById('ped-weight').value = wtNum;
       }
-      if (scrEl && !isNaN(latestCr)) {
-        scrEl.value = latestCr;
-      }
-      if (genderEl) {
-        const isMale = String(p.jenisKelamin || '').toLowerCase().startsWith('l');
-        genderEl.value = isMale ? 'Laki-laki' : 'Perempuan';
-      }
+      if (!isNaN(latestCr)) document.getElementById('crcl-scr').value = latestCr;
+      document.getElementById('crcl-gender').value = p.jenisKelamin || 'Perempuan';
 
       calculateCrClLive();
       calculatePediatricDosesLive();
@@ -4437,9 +5106,9 @@ function doPost(e) {
     }
 
     function calculateCrClLive() {
-      const age = parseFlexibleNumber(document.getElementById('crcl-age')?.value);
-      const wt = parseFlexibleNumber(document.getElementById('crcl-weight')?.value);
-      const scr = parseFlexibleNumber(document.getElementById('crcl-scr')?.value);
+      const age = parseFloat(document.getElementById('crcl-age')?.value);
+      const wt = parseFloat(document.getElementById('crcl-weight')?.value);
+      const scr = parseFloat(document.getElementById('crcl-scr')?.value);
       const gender = document.getElementById('crcl-gender')?.value || 'Perempuan';
 
       const valDisp = document.getElementById('crcl-value-display');
@@ -4447,19 +5116,15 @@ function doPost(e) {
       const interp = document.getElementById('crcl-interpretation-text');
       const guide = document.getElementById('crcl-renal-guide');
 
-      if (!valDisp || !badge || !interp || !guide) return null;
-
-      if (isNaN(age) || isNaN(wt) || isNaN(scr) || scr <= 0 || wt <= 0 || age < 0) {
+      if (isNaN(age) || isNaN(wt) || isNaN(scr) || scr <= 0) {
         valDisp.textContent = '--';
         badge.textContent = 'Menunggu Input';
-        badge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-slate-200 text-slate-700';
-        interp.textContent = 'Masukkan umur, berat badan, dan serum kreatinin untuk menghitung CrCl serta panduan penyesuaian dosis obat eliminasi ginjal.';
         guide.classList.add('hidden');
         return null;
       }
 
       let crcl = ((140 - age) * wt) / (72 * scr);
-      if (String(gender).toLowerCase().startsWith('p')) crcl *= 0.85;
+      if (gender === 'Perempuan') crcl *= 0.85;
       crcl = Math.max(0, Math.round(crcl * 10) / 10);
 
       valDisp.textContent = crcl.toFixed(1);
@@ -4504,9 +5169,8 @@ function doPost(e) {
       } else {
         setActiveTab('tab-soap');
         const soapO = document.getElementById('soap-o');
-        const attachment = buildCrClAttachmentString() || `Estimasi CrCl (Cockcroft-Gault): ${crcl.toFixed(1)} mL/menit.`;
-        soapO.value = (soapO.value ? soapO.value.trim() + '\n' : '') + attachment;
-        showToast('Hasil hitungan CrCl berhasil dilampirkan ke Objective (O) SOAP.', 'success');
+        soapO.value = (soapO.value ? soapO.value + '\n' : '') + `Estimasi CrCl (Cockcroft-Gault): ${crcl} mL/menit.`;
+        showToast('Hasil CrCl disisipkan ke Objective (O) SOAP.', 'success');
       }
     }
 
@@ -5332,6 +5996,7 @@ function doPost(e) {
     // =========================================================================
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
+        closeAllPops();
         document.getElementById('custom-modal')?.classList.add('hidden');
         closeMedEditModal();
         closeServerModal();
@@ -5341,10 +6006,10 @@ function doPost(e) {
     });
 
     window.addEventListener('DOMContentLoaded', () => {
-      const saved8Bit = localStorage.getItem(THEME_STORAGE_KEY) === '1';
-      apply8BitTheme(saved8Bit);
+      initTheme();
       initApp();
       setActiveTab('tab-pasien');
+      refreshUserChip();
     });
   </script>
 </body>
