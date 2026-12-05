@@ -1334,6 +1334,9 @@ function doPost(e) {
             <button type="button" onclick="pullObjectiveSummary('meds')" class="inline-flex items-center gap-1 text-[11px] font-bold text-teal-700 bg-teal-50 hover:bg-teal-100 border border-teal-200 px-2.5 py-1.5 rounded-lg transition cursor-pointer">
               <i data-lucide="pill" class="w-3.5 h-3.5"></i> Tarik Obat Aktif &amp; Stop
             </button>
+            <button type="button" onclick="attachCrClToSoapObjective()" class="inline-flex items-center gap-1 text-[11px] font-bold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 px-2.5 py-1.5 rounded-lg transition cursor-pointer" title="Hitung otomatis CrCl dari data pasien/kalkulator dan lampirkan ke Objective (O)">
+              <i data-lucide="calculator" class="w-3.5 h-3.5"></i> Attach Hitungan CrCl
+            </button>
             <button type="button" onclick="insertDrpTemplate()" class="inline-flex items-center gap-1 text-[11px] font-bold text-amber-800 bg-amber-50 hover:bg-amber-100 border border-amber-200 px-2.5 py-1.5 rounded-lg transition cursor-pointer">
               <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Template DRP
             </button>
@@ -1345,11 +1348,15 @@ function doPost(e) {
           </div>
 
           <div class="bg-sky-50/50 p-3.5 rounded-2xl border border-sky-200/80">
-            <label class="block text-xs font-extrabold text-sky-900 mb-1.5 flex items-center justify-between">
-              <span>O — Objective (TTV, Hasil Lab &amp; Regimen Terapi Aktif)</span>
-              <span class="text-[10px] font-semibold text-sky-700">Kolom Diperlebar</span>
-            </label>
-            <textarea id="soap-o" rows="6" class="w-full rounded-xl border border-sky-300 bg-white px-3.5 py-2.5 text-sm leading-relaxed focus:ring-2 focus:ring-sky-500 outline-none" placeholder="Hasil TTV, laboratorium, dan regimen obat saat ini..."></textarea>
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+              <label class="text-xs font-extrabold text-sky-900">
+                O — Objective (TTV, Hasil Lab, CrCl &amp; Regimen Terapi Aktif)
+              </label>
+              <button type="button" onclick="attachCrClToSoapObjective()" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-[11px] font-bold transition shadow-2xs cursor-pointer" title="Lampirkan hasil hitungan CrCl Cockcroft-Gault ke kolom O">
+                <i data-lucide="paperclip" class="w-3 h-3"></i> + Attach CrCl ke O
+              </button>
+            </div>
+            <textarea id="soap-o" rows="6" class="w-full rounded-xl border border-sky-300 bg-white px-3.5 py-2.5 text-sm leading-relaxed focus:ring-2 focus:ring-sky-500 outline-none" placeholder="Hasil TTV, laboratorium, hitungan CrCl, dan regimen obat saat ini..."></textarea>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -1545,7 +1552,7 @@ function doPost(e) {
               <i data-lucide="table" class="w-3.5 h-3.5"></i> Simpan ke Matriks Lab
             </button>
             <button type="button" onclick="saveCrClToLabAndSoap('soap')" class="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold transition cursor-pointer">
-              <i data-lucide="file-plus-2" class="w-3.5 h-3.5"></i> Sisipkan ke SOAP
+              <i data-lucide="paperclip" class="w-3.5 h-3.5"></i> Attach ke SOAP (Bagian O)
             </button>
           </div>
         </div>
@@ -3912,6 +3919,66 @@ function doPost(e) {
       showToast('Data berhasil ditarik ke kolom Objective (O).', 'success');
     }
 
+    function buildCrClAttachmentString() {
+      const p = getCurrentPatient();
+      if (!p) return null;
+
+      // Prioritaskan input yang sedang ada di kalkulator jika valid; jika kosong, hitung otomatis dari profil pasien
+      let age = parseFlexibleNumber(document.getElementById('crcl-age')?.value);
+      let wt = parseFlexibleNumber(document.getElementById('crcl-weight')?.value);
+      let scr = parseFlexibleNumber(document.getElementById('crcl-scr')?.value);
+      let gender = document.getElementById('crcl-gender')?.value || p.jenisKelamin || 'Perempuan';
+
+      if (isNaN(age)) {
+        age = parseFlexibleNumber(p.usiaText);
+        if (isNaN(age) && p.tglLahir) {
+          const dob = new Date(p.tglLahir + 'T00:00:00');
+          if (!isNaN(dob.getTime())) {
+            const ageDate = new Date(Date.now() - dob.getTime());
+            age = Math.max(0, ageDate.getUTCFullYear() - 1970);
+          }
+        }
+      }
+      if (isNaN(wt)) wt = parseFlexibleNumber(p.beratBadan);
+      if (isNaN(scr)) {
+        const dates = getMonitoringDates(p);
+        for (let i = dates.length - 1; i >= 0; i--) {
+          if (p.labs?.kreatinin?.[dates[i]]) {
+            scr = parseFlexibleNumber(p.labs.kreatinin[dates[i]]);
+            if (!isNaN(scr)) break;
+          }
+        }
+      }
+
+      if (isNaN(age) || isNaN(wt) || isNaN(scr) || scr <= 0 || wt <= 0 || age < 0) {
+        return null;
+      }
+
+      const isFemale = String(gender).toLowerCase().startsWith('p');
+      let crcl = ((140 - age) * wt) / (72 * scr);
+      if (isFemale) crcl *= 0.85;
+      crcl = Math.max(0, Math.round(crcl * 10) / 10);
+
+      let statusLabel = 'Fungsi Ginjal Baik (>= 60 mL/mnt)';
+      if (crcl < 30) statusLabel = 'Gangguan Ginjal Berat (< 30 mL/mnt)';
+      else if (crcl < 60) statusLabel = 'Penurunan Fungsi Ginjal Moderat (30-59 mL/mnt)';
+
+      return `[Fungsi Ginjal - Cockcroft-Gault]: CrCl = ${crcl.toFixed(1)} mL/menit (${statusLabel}) | Parameter: Usia ${age} thn, BB ${wt} kg, SrCr ${scr} mg/dL, ${isFemale ? 'P (×0,85)' : 'L (×1,0)'}`;
+    }
+
+    function attachCrClToSoapObjective() {
+      const attachment = buildCrClAttachmentString();
+      if (!attachment) {
+        showToast('Data Usia, BB, atau Serum Kreatinin belum lengkap. Lengkapi di Data Pasien/Lab atau tab Kalkulator.', 'warning');
+        setActiveTab('tab-calc');
+        return;
+      }
+      const soapO = document.getElementById('soap-o');
+      if (!soapO) return;
+      soapO.value = soapO.value ? (soapO.value.trim() + '\n' + attachment) : attachment;
+      showToast('Hasil hitungan CrCl berhasil dilampirkan ke Objective (O)!', 'success');
+    }
+
     function insertDrpTemplate() {
       const soapA = document.getElementById('soap-a');
       const soapP = document.getElementById('soap-p');
@@ -4307,31 +4374,62 @@ function doPost(e) {
       { name: 'Dexamethasone (IV/PO)', doseMin: 0.15, doseMax: 0.6, freqPerDay: 1, maxDailyMg: 16, unit: 'mg/kg/hari', isDaily: true, note: 'Croup: 0,15-0,6 mg/kg dosis tunggal' }
     ];
 
+    function parseFlexibleNumber(val) {
+      if (val === null || val === undefined) return NaN;
+      const str = String(val).trim();
+      if (!str) return NaN;
+      const match = str.match(/-?\d+(?:[.,]\d+)?/);
+      if (!match) return NaN;
+      return parseFloat(match[0].replace(',', '.'));
+    }
+
     function syncCalcFromPatient(notify = false) {
       const p = getCurrentPatient();
       if (!p) return;
-      const ageNum = parseIndoNumber(p.usiaText);
-      const wtNum = parseIndoNumber(p.beratBadan);
+
+      let ageNum = parseFlexibleNumber(p.usiaText);
+      if (isNaN(ageNum) && p.tglLahir) {
+        const dob = new Date(p.tglLahir + 'T00:00:00');
+        if (!isNaN(dob.getTime())) {
+          const ageDate = new Date(Date.now() - dob.getTime());
+          ageNum = Math.max(0, ageDate.getUTCFullYear() - 1970);
+        }
+      }
+
+      const wtNum = parseFlexibleNumber(p.beratBadan);
       const dates = getMonitoringDates(p);
       let latestCr = NaN;
       for (let i = dates.length - 1; i >= 0; i--) {
         if (p.labs?.kreatinin?.[dates[i]]) {
-          latestCr = parseIndoNumber(p.labs.kreatinin[dates[i]]);
-          break;
+          latestCr = parseFlexibleNumber(p.labs.kreatinin[dates[i]]);
+          if (!isNaN(latestCr)) break;
         }
       }
 
-      if (!isNaN(ageNum)) {
-        document.getElementById('crcl-age').value = ageNum;
-        document.getElementById('ped-age-val').value = ageNum;
-        document.getElementById('ped-age-unit').value = 'years';
+      const ageEl = document.getElementById('crcl-age');
+      const wtEl = document.getElementById('crcl-weight');
+      const scrEl = document.getElementById('crcl-scr');
+      const genderEl = document.getElementById('crcl-gender');
+
+      if (ageEl && !isNaN(ageNum)) {
+        ageEl.value = ageNum;
+        const pedAgeEl = document.getElementById('ped-age-val');
+        const pedUnitEl = document.getElementById('ped-age-unit');
+        if (pedAgeEl) pedAgeEl.value = ageNum;
+        if (pedUnitEl) pedUnitEl.value = 'years';
       }
-      if (!isNaN(wtNum)) {
-        document.getElementById('crcl-weight').value = wtNum;
-        document.getElementById('ped-weight').value = wtNum;
+      if (wtEl && !isNaN(wtNum)) {
+        wtEl.value = wtNum;
+        const pedWtEl = document.getElementById('ped-weight');
+        if (pedWtEl) pedWtEl.value = wtNum;
       }
-      if (!isNaN(latestCr)) document.getElementById('crcl-scr').value = latestCr;
-      document.getElementById('crcl-gender').value = p.jenisKelamin || 'Perempuan';
+      if (scrEl && !isNaN(latestCr)) {
+        scrEl.value = latestCr;
+      }
+      if (genderEl) {
+        const isMale = String(p.jenisKelamin || '').toLowerCase().startsWith('l');
+        genderEl.value = isMale ? 'Laki-laki' : 'Perempuan';
+      }
 
       calculateCrClLive();
       calculatePediatricDosesLive();
@@ -4339,9 +4437,9 @@ function doPost(e) {
     }
 
     function calculateCrClLive() {
-      const age = parseFloat(document.getElementById('crcl-age')?.value);
-      const wt = parseFloat(document.getElementById('crcl-weight')?.value);
-      const scr = parseFloat(document.getElementById('crcl-scr')?.value);
+      const age = parseFlexibleNumber(document.getElementById('crcl-age')?.value);
+      const wt = parseFlexibleNumber(document.getElementById('crcl-weight')?.value);
+      const scr = parseFlexibleNumber(document.getElementById('crcl-scr')?.value);
       const gender = document.getElementById('crcl-gender')?.value || 'Perempuan';
 
       const valDisp = document.getElementById('crcl-value-display');
@@ -4349,15 +4447,19 @@ function doPost(e) {
       const interp = document.getElementById('crcl-interpretation-text');
       const guide = document.getElementById('crcl-renal-guide');
 
-      if (isNaN(age) || isNaN(wt) || isNaN(scr) || scr <= 0) {
+      if (!valDisp || !badge || !interp || !guide) return null;
+
+      if (isNaN(age) || isNaN(wt) || isNaN(scr) || scr <= 0 || wt <= 0 || age < 0) {
         valDisp.textContent = '--';
         badge.textContent = 'Menunggu Input';
+        badge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-slate-200 text-slate-700';
+        interp.textContent = 'Masukkan umur, berat badan, dan serum kreatinin untuk menghitung CrCl serta panduan penyesuaian dosis obat eliminasi ginjal.';
         guide.classList.add('hidden');
         return null;
       }
 
       let crcl = ((140 - age) * wt) / (72 * scr);
-      if (gender === 'Perempuan') crcl *= 0.85;
+      if (String(gender).toLowerCase().startsWith('p')) crcl *= 0.85;
       crcl = Math.max(0, Math.round(crcl * 10) / 10);
 
       valDisp.textContent = crcl.toFixed(1);
@@ -4402,8 +4504,9 @@ function doPost(e) {
       } else {
         setActiveTab('tab-soap');
         const soapO = document.getElementById('soap-o');
-        soapO.value = (soapO.value ? soapO.value + '\n' : '') + `Estimasi CrCl (Cockcroft-Gault): ${crcl} mL/menit.`;
-        showToast('Hasil CrCl disisipkan ke Objective (O) SOAP.', 'success');
+        const attachment = buildCrClAttachmentString() || `Estimasi CrCl (Cockcroft-Gault): ${crcl.toFixed(1)} mL/menit.`;
+        soapO.value = (soapO.value ? soapO.value.trim() + '\n' : '') + attachment;
+        showToast('Hasil hitungan CrCl berhasil dilampirkan ke Objective (O) SOAP.', 'success');
       }
     }
 
